@@ -5,7 +5,35 @@
     "rooms": {
       "$roomCode": {
         ".read": "auth != null",
-        ".write": "auth != null"
+        ".write": "auth != null",
+        "players": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "joins": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "presence": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "participants": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "lastJoin": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "state": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "events": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
       }
     }
   }
