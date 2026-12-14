@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1840';
+const APP_VERSION = '20261214-1842';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7728,6 +7728,10 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   if (window._firebaseConnectionStatusRef && window._firebaseConnectionStatusRef.off) {
     window._firebaseConnectionStatusRef.off();
   }
+  if (window._firebaseRoomPlayerPoll) {
+    clearInterval(window._firebaseRoomPlayerPoll);
+    window._firebaseRoomPlayerPoll = null;
+  }
   if (window._firebaseRoomPlayersRef && window._firebaseRoomPlayersRef.off) {
     window._firebaseRoomPlayersRef.off();
   }
@@ -7826,6 +7830,9 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
                   }
                 });
               });
+              if (window._firebaseRoomPlayerPoll) clearInterval(window._firebaseRoomPlayerPoll);
+              syncRoomPlayersFromFirebase();
+              window._firebaseRoomPlayerPoll = setInterval(syncRoomPlayersFromFirebase, 2000);
             }
             if (window._firebaseRoomStateRef) {
               window._firebaseRoomStateRef.on('value', (snapshot) => {
@@ -7873,6 +7880,20 @@ function waitForHostRoom(roomRef) {
 }
 
 window._roomClientId = 'c_' + Math.random().toString(36).substring(2, 9);
+
+function syncRoomPlayersFromFirebase() {
+  if (!window.roomSession.isHost || !window._firebaseRoomPlayersRef) return;
+  window._firebaseRoomPlayersRef.once('value').then((snapshot) => {
+    snapshot.forEach((child) => {
+      const player = child.val();
+      if (player && player.name) {
+        registerRoomPlayer(player.name, player.avatar || '🦊');
+      }
+    });
+  }).catch((err) => {
+    console.warn('Room player poll failed:', firebaseErrorMessage(err));
+  });
+}
 
 // Override liveRoom.send to attach senderId and persist to Firebase if configured
 window.liveRoom.send = function(eventType, payload) {
