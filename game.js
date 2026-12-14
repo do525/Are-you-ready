@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1824';
+const APP_VERSION = '20261214-1828';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7749,7 +7749,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
-        : waitForHostRoom(roomRef);
+        : Promise.resolve();
       return roomCheck.then(() => eventsRef.orderByKey().limitToLast(1).once('value'));
     }).then((snapshot) => ({ snapshot, eventsRef, db }));
   }).then(({ snapshot, eventsRef, db }) => {
