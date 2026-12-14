@@ -7732,9 +7732,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
-        : roomRef.child('createdAt').once('value').then((snapshot) => {
-          if (!snapshot.exists()) throw new Error('Deze kamercode bestaat niet. Controleer de code bij de host.');
-        });
+        : waitForHostRoom(roomRef);
       return roomCheck.then(() => eventsRef.orderByKey().limitToLast(1).once('value'));
     }).then((snapshot) => ({ snapshot, eventsRef }));
   }).then(({ snapshot, eventsRef }) => {
@@ -7765,6 +7763,18 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     throw new Error(firebaseErrorMessage(err));
   });
   return window._firebaseRoomConnectionPromise;
+}
+
+function waitForHostRoom(roomRef) {
+  const deadline = Date.now() + 10000;
+  const check = () => roomRef.child('createdAt').once('value').then((snapshot) => {
+    if (snapshot.exists()) return;
+    if (Date.now() >= deadline) {
+      throw new Error('Deze kamer is nog niet aangemaakt. Laat de host de kamer openen en wachten tot Firebase verbonden is.');
+    }
+    return new Promise((resolve) => setTimeout(resolve, 500)).then(check);
+  });
+  return check();
 }
 
 window._roomClientId = 'c_' + Math.random().toString(36).substring(2, 9);
@@ -7798,6 +7808,7 @@ window.openQrModal = function() {
   const savedKey = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey || '';
   const dbInp = document.getElementById('firebase-db-url-input');
   const keyInp = document.getElementById('firebase-api-key-input');
+  const connectionStatus = document.getElementById('qr-connection-status');
   if (dbInp && savedDb) dbInp.value = savedDb;
   if (keyInp && savedKey) keyInp.value = savedKey;
 
@@ -7806,10 +7817,17 @@ window.openQrModal = function() {
   window.roomSession.isHost = true;
 
   if (savedDb && savedKey) {
+    if (connectionStatus) connectionStatus.textContent = '⏳ Verbinding met Firebase maken… wacht even voordat spelers deelnemen.';
     connectFirebaseDatabase(savedDb, roomCode, savedKey).catch((err) => {
-      showToast(`⚠️ Kamer niet live verbonden: ${firebaseErrorMessage(err)}`);
+      const message = firebaseErrorMessage(err);
+      if (connectionStatus) connectionStatus.textContent = `⚠️ Kamer niet verbonden: ${message}`;
+      showToast(`⚠️ Kamer niet live verbonden: ${message}`);
     });
+    window._firebaseRoomConnectionPromise.then(() => {
+      if (connectionStatus) connectionStatus.textContent = '✅ Kamer is aangemaakt en verbonden. Spelers kunnen nu deelnemen.';
+    }).catch(() => {});
   } else {
+    if (connectionStatus) connectionStatus.textContent = '⚠️ Firebase-config ontbreekt. Vul de URL en Web API-key in bij de instellingen.';
     showToast('⚠️ Vul de Firebase Web API-key in bij de Firebase-instellingen.');
   }
 
