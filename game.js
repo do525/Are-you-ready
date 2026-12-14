@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1831';
+const APP_VERSION = '20261214-1834';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7728,6 +7728,10 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   if (window._firebaseConnectionStatusRef && window._firebaseConnectionStatusRef.off) {
     window._firebaseConnectionStatusRef.off();
   }
+  if (window._firebaseRoomPlayersRef && window._firebaseRoomPlayersRef.off) {
+    window._firebaseRoomPlayersRef.off();
+  }
+  window._firebaseRoomPlayersListenerAttached = false;
   window._firebaseRoomRef = null;
   window._firebaseRoomListener = null;
   window._firebaseConnectionStatusRef = null;
@@ -7746,6 +7750,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     const db = window.firebase.database();
     const roomRef = db.ref('rooms/' + roomCode);
     const eventsRef = roomRef.child('events');
+    window._firebaseRoomPlayersRef = roomRef.child('players');
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
@@ -7803,6 +7808,15 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
               updateFirebaseConnectionStatus(false);
               showToast(`⚠️ Geen toegang tot deze kamer: ${firebaseErrorMessage(err)}`);
             });
+            if (window.roomSession.isHost && window._firebaseRoomPlayersRef && !window._firebaseRoomPlayersListenerAttached) {
+              window._firebaseRoomPlayersListenerAttached = true;
+              window._firebaseRoomPlayersRef.on('child_added', (snap) => {
+                const player = snap.val();
+                if (player && player.name) {
+                  registerRoomPlayer(player.name, player.avatar || '🦊');
+                }
+              });
+            }
             resolve();
           }
         }
@@ -7858,7 +7872,18 @@ window.liveRoom.send = function(eventType, payload) {
     ts: Date.now()
   };
   if (window.LIVE_SYNC_CONFIG && window.LIVE_SYNC_CONFIG.enabled) {
-    return window._firebaseRoomRef.push(msg).then(() => true).catch((err) => {
+    let playerWrite = Promise.resolve();
+    if (eventType === 'PLAYER_JOINED' && payload && window._firebaseRoomPlayersRef) {
+      playerWrite = window._firebaseRoomPlayersRef.child(window._roomClientId).set({
+        name: payload.name,
+        avatar: payload.avatar,
+        ts: msg.ts
+      });
+    }
+    return Promise.all([
+      window._firebaseRoomRef.push(msg),
+      playerWrite
+    ]).then(() => true).catch((err) => {
       showToast(`⚠️ Bericht niet verzonden: ${firebaseErrorMessage(err)}`);
       return false;
     });
@@ -8265,29 +8290,34 @@ window.nextKahootQuestion = function() {
 };
 
 // Listen to incoming room events
+function registerRoomPlayer(name, avatar) {
+  if (!name) return;
+  if (!window.roomSession.joinedGuests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+    window.roomSession.joinedGuests.push({ name, avatar });
+  }
+  if (!state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    state.players.push({ name, avatar, score: 0 });
+    if (typeof renderPlayerChips === 'function') renderPlayerChips();
+  }
+  updateQrConnectedPlayersUI();
+  showToast(`📱 ${avatar} ${name} is gekoppeld aan de kamer!`);
+  const gameScreen = document.getElementById('game-screen');
+  if (window.roomSession.isHost && gameScreen && gameScreen.classList.contains('active')) {
+    window.liveRoom.send('SYNC_GAME_START', {
+      gameId: state.currentGameId,
+      mode: state.mode,
+      players: state.players,
+      turnIndex: state.turnIndex,
+      kahootIndex: window.roomSession.kahootIndex
+    });
+  }
+}
+
 window.liveRoom.onMessage((msg) => {
   if (!msg || !msg.type || msg.room !== window.liveRoom.code) return;
   if (msg.type === 'PLAYER_JOINED' && msg.payload) {
     const { name, avatar } = msg.payload;
-    if (!window.roomSession.joinedGuests.some(g => g.name === name)) {
-      window.roomSession.joinedGuests.push({ name, avatar });
-    }
-    if (!state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-      state.players.push({ name, avatar, score: 0 });
-      if (typeof renderPlayerChips === 'function') renderPlayerChips();
-    }
-    updateQrConnectedPlayersUI();
-    showToast(`📱 ${avatar} ${name} is gekoppeld aan de kamer!`);
-    const gameScreen = document.getElementById('game-screen');
-    if (window.roomSession.isHost && gameScreen && gameScreen.classList.contains('active')) {
-      window.liveRoom.send('SYNC_GAME_START', {
-        gameId: state.currentGameId,
-        mode: state.mode,
-        players: state.players,
-        turnIndex: state.turnIndex,
-        kahootIndex: window.roomSession.kahootIndex
-      });
-    }
+    registerRoomPlayer(name, avatar);
   } else if (msg.type === 'SYNC_GAME_START' && msg.payload) {
     if (!window.roomSession.isHost) {
       state.currentGameId = msg.payload.gameId;
