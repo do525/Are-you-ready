@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-2030';
+const APP_VERSION = '20261214-2045';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7744,6 +7744,9 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   if (window._firebaseRoomStateRef && window._firebaseRoomStateRef.off) {
     window._firebaseRoomStateRef.off();
   }
+  if (window._firebaseRoomRootRef && window._firebaseRoomRootRef.off) {
+    window._firebaseRoomRootRef.off();
+  }
   if (window._firebaseRoomStateRef && window._firebaseRoomStateRef.off) {
     window._firebaseRoomStateRef.off();
   }
@@ -7768,6 +7771,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     const db = window.firebase.database();
     const roomRef = db.ref('rooms/' + roomCode);
     const eventsRef = roomRef.child('events');
+    window._firebaseRoomRootRef = roomRef;
     window._firebaseRoomPlayersRef = roomRef.child('players');
     window._firebaseRoomJoinsRef = roomRef.child('joins');
     window._firebaseRoomPresenceRef = roomRef.child('presence');
@@ -7840,6 +7844,23 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
                   }
                 });
               };
+              if (window._firebaseRoomRootRef) {
+                window._firebaseRoomRootRef.on('value', (rootSnapshot) => {
+                  if (window.roomSession.isHost) {
+                    ['players', 'joins', 'presence'].forEach((key) => {
+                      const playersSnapshot = rootSnapshot.child(key);
+                      playersSnapshot.forEach((child) => {
+                        const player = child.val();
+                        if (player && player.name) {
+                          registerRoomPlayer(player.name, player.avatar || '🦊', child.key);
+                        }
+                      });
+                    });
+                  } else {
+                    applyRemoteRoomState(rootSnapshot.child('state').val());
+                  }
+                });
+              }
               window._firebaseRoomPlayersRef.on('value', handlePlayerSnapshot);
               window._firebaseRoomPlayersRef.on('child_added', (snapshot) => {
                 if (!window.roomSession.isHost) return;
@@ -8227,10 +8248,20 @@ const _origNextTurn = nextTurn;
 nextTurn = function() {
   _origNextTurn();
   if (window.liveRoom.code) {
-    window.liveRoom.send('SYNC_TURN', {
+    const turnPayload = {
       turnIndex: state.turnIndex,
       players: state.players
-    });
+    };
+    window.liveRoom.send('SYNC_TURN', turnPayload);
+    if (window.roomSession.isHost && window._firebaseRoomStateRef) {
+      window._firebaseRoomStateRef.update({
+        gameId: state.currentGameId,
+        mode: state.mode,
+        players: state.players,
+        turnIndex: state.turnIndex,
+        kahootIndex: window.roomSession.kahootIndex
+      }).catch(() => {});
+    }
     setTimeout(enforceMyTurnOnStage, 30);
   }
 };
@@ -8505,6 +8536,7 @@ window.liveRoom.onMessage((msg) => {
   } else if (msg.type === 'SYNC_TURN' && msg.payload) {
     state.turnIndex = msg.payload.turnIndex ?? state.turnIndex;
     if (Array.isArray(msg.payload.players)) state.players = msg.payload.players;
+    if (state.currentGameId) _origStartCurrentGame();
     enforceMyTurnOnStage();
   } else if (msg.type === 'SYNC_BOARD_STATE' && msg.payload) {
     state.turnIndex = msg.payload.turnIndex ?? state.turnIndex;
