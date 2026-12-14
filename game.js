@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-2012';
+const APP_VERSION = '20261214-2020';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7999,6 +7999,10 @@ window.openQrModal = function() {
   const roomCode = window.liveRoom.code || Math.random().toString(36).substring(2, 6).toUpperCase();
   window.liveRoom.code = roomCode;
   window.roomSession.isHost = true;
+
+  if (window._firebaseHostPlayerPoll) clearInterval(window._firebaseHostPlayerPoll);
+  window._firebaseHostPlayerPoll = setInterval(syncRoomPlayersFromFirebase, 500);
+  setTimeout(syncRoomPlayersFromFirebase, 100);
 
   if (savedDb && savedKey) {
     if (connectionStatus) connectionStatus.textContent = '⏳ Verbinding met Firebase maken… wacht even voordat spelers deelnemen.';

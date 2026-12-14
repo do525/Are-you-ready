@@ -286,7 +286,10 @@
       </div>
     </div>
     <div id="qr-connected-players-box" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;text-align:left;">
-      <div style="font-weight:900;color:#fee440;margin-bottom:4px;">👥 Gekoppelde Spelers in Kamer:</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-weight:900;color:#fee440;">👥 Gekoppelde Spelers in Kamer:</div>
+        <button type="button" class="icon-pill" style="padding:4px 8px;" onclick="syncRoomPlayersFromFirebase(); updateQrConnectedPlayersUI();">Vernieuw</button>
+      </div>
       <div id="qr-connected-players-list" style="color:#e5e7eb;">Nog geen extra telefoons gekoppeld.</div>
     </div>
     <details style="text-align:left;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:12px;font-size:0.75rem;">
@@ -382,6 +385,6 @@
 
 <div id="toast"></div>
 
-<script src="game.js?v=20261214-2012"></script>
+<script src="game.js?v=20261214-2020"></script>
 </body>
 </html>
