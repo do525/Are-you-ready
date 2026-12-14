@@ -1371,7 +1371,25 @@ function startCurrentGame() {
     rumikub: typeof initRumikubRoomGame === 'function' ? initRumikubRoomGame : renderUnavailableRoomGame,
     explodingKittens: typeof initExplodingKittensRoomGame === 'function' ? initExplodingKittensRoomGame : renderUnavailableRoomGame
   };
-  (runners[state.currentGameId] || renderPimpampet)();
+  const selectedRunner = runners[state.currentGameId] || renderPimpampet;
+  try {
+    selectedRunner();
+  } catch (err) {
+    console.error(`Game start failed (${state.currentGameId}):`, err);
+    const stage = document.getElementById('game-stage');
+    if (stage) {
+      stage.innerHTML = `
+        <div class="prompt-card" style="text-align:center;">
+          <div class="prompt-category">SPEL KON NIET STARTEN</div>
+          <div class="prompt-text">${g.title}</div>
+          <p style="color:var(--text-muted);font-size:0.86rem;margin-top:10px;">
+            Er ging iets mis tijdens het laden. Probeer opnieuw of ga terug naar het overzicht.
+          </p>
+        </div>
+        <button class="primary-btn cyan" onclick="showScreen('hub-screen')">TERUG NAAR GAMES</button>
+      `;
+    }
+  }
 }
 
 function renderPlaceholder(title, msg) {
