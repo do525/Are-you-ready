@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-2024';
+const APP_VERSION = '20261214-2030';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7738,6 +7738,9 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   if (window._firebaseRoomJoinsRef && window._firebaseRoomJoinsRef.off) {
     window._firebaseRoomJoinsRef.off();
   }
+  if (window._firebaseRoomPresenceRef && window._firebaseRoomPresenceRef.off) {
+    window._firebaseRoomPresenceRef.off();
+  }
   if (window._firebaseRoomStateRef && window._firebaseRoomStateRef.off) {
     window._firebaseRoomStateRef.off();
   }
@@ -7749,6 +7752,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   window._firebaseRoomListener = null;
   window._firebaseConnectionStatusRef = null;
   window._firebaseRoomJoinsRef = null;
+  window._firebaseRoomPresenceRef = null;
   window.liveRoom.connected = false;
   window._firebaseRoomConnectionPending = true;
   window.LIVE_SYNC_CONFIG.enabled = true;
@@ -7766,6 +7770,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     const eventsRef = roomRef.child('events');
     window._firebaseRoomPlayersRef = roomRef.child('players');
     window._firebaseRoomJoinsRef = roomRef.child('joins');
+    window._firebaseRoomPresenceRef = roomRef.child('presence');
     window._firebaseRoomStateRef = roomRef.child('state');
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
@@ -7859,6 +7864,22 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
                   }
                 });
               }
+              if (window._firebaseRoomPresenceRef) {
+                window._firebaseRoomPresenceRef.on('child_added', (snapshot) => {
+                  if (!window.roomSession.isHost) return;
+                  const player = snapshot.val();
+                  if (player && player.name) {
+                    registerRoomPlayer(player.name, player.avatar || '🦊', snapshot.key);
+                  }
+                });
+                window._firebaseRoomPresenceRef.on('child_changed', (snapshot) => {
+                  if (!window.roomSession.isHost) return;
+                  const player = snapshot.val();
+                  if (player && player.name) {
+                    registerRoomPlayer(player.name, player.avatar || '🦊', snapshot.key);
+                  }
+                });
+              }
               if (window._firebaseRoomPlayerPoll) clearInterval(window._firebaseRoomPlayerPoll);
               syncRoomPlayersFromFirebase();
               window._firebaseRoomPlayerPoll = setInterval(syncRoomPlayersFromFirebase, 2000);
@@ -7939,6 +7960,18 @@ function syncRoomPlayersFromFirebase() {
       console.warn('Room join poll failed:', firebaseErrorMessage(err));
     });
   }
+  if (window._firebaseRoomPresenceRef) {
+    window._firebaseRoomPresenceRef.once('value').then((snapshot) => {
+      snapshot.forEach((child) => {
+        const player = child.val();
+        if (player && player.name) {
+          registerRoomPlayer(player.name, player.avatar || '🦊', child.key);
+        }
+      });
+    }).catch((err) => {
+      console.warn('Room presence poll failed:', firebaseErrorMessage(err));
+    });
+  }
 }
 
 // Override liveRoom.send to attach senderId and persist to Firebase if configured
@@ -7965,9 +7998,13 @@ window.liveRoom.send = function(eventType, payload) {
       const joinWrite = window._firebaseRoomJoinsRef
         ? window._firebaseRoomJoinsRef.child(window._roomClientId).set(joinPlayer)
         : Promise.resolve();
+      const presenceWrite = window._firebaseRoomPresenceRef
+        ? window._firebaseRoomPresenceRef.child(window._roomClientId).set(joinPlayer)
+        : Promise.resolve();
       playerWrite = Promise.all([
         window._firebaseRoomPlayersRef.child(window._roomClientId).set(joinPlayer),
-        joinWrite
+        joinWrite,
+        presenceWrite
       ]).then(() => true).catch((err) => {
         showToast(`⚠️ Speler kon niet worden opgeslagen: ${firebaseErrorMessage(err)}`);
         return false;
@@ -8395,6 +8432,15 @@ function broadcastRoomGameState() {
       showToast(`⚠️ Spelstatus niet gesynchroniseerd: ${firebaseErrorMessage(err)}`);
     });
   }
+  [100, 500, 1500].forEach((delay) => {
+    setTimeout(() => {
+      if (!window.liveRoom.code || !window.roomSession.isHost) return;
+      window.liveRoom.send('SYNC_GAME_START', gameState);
+      if (window._firebaseRoomStateRef) {
+        window._firebaseRoomStateRef.set(gameState).catch(() => {});
+      }
+    }, delay);
+  });
 }
 
 function registerRoomPlayer(name, avatar, clientId) {
