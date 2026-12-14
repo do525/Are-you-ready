@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-2020';
+const APP_VERSION = '20261214-2024';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7955,7 +7955,7 @@ window.liveRoom.send = function(eventType, payload) {
     ts: Date.now()
   };
   if (window.LIVE_SYNC_CONFIG && window.LIVE_SYNC_CONFIG.enabled) {
-    let playerWrite = Promise.resolve();
+    let playerWrite = Promise.resolve(true);
     if (eventType === 'PLAYER_JOINED' && payload && window._firebaseRoomPlayersRef) {
       const joinPlayer = {
         name: payload.name,
@@ -7968,14 +7968,16 @@ window.liveRoom.send = function(eventType, payload) {
       playerWrite = Promise.all([
         window._firebaseRoomPlayersRef.child(window._roomClientId).set(joinPlayer),
         joinWrite
-      ]).then(() => true);
+      ]).then(() => true).catch((err) => {
+        showToast(`⚠️ Speler kon niet worden opgeslagen: ${firebaseErrorMessage(err)}`);
+        return false;
+      });
     }
-    return Promise.all([
-      window._firebaseRoomRef.push(msg),
-      playerWrite
-    ]).then(() => true).catch((err) => {
-      showToast(`⚠️ Bericht niet verzonden: ${firebaseErrorMessage(err)}`);
-      return false;
+    return Promise.resolve(playerWrite).then((saved) => {
+      window._firebaseRoomRef.push(msg).catch((err) => {
+        console.warn('Room event send failed:', firebaseErrorMessage(err));
+      });
+      return saved;
     });
   }
   return Promise.resolve(false);
