@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1815';
+const APP_VERSION = '20261214-1819';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7827,7 +7827,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
 }
 
 function waitForHostRoom(roomRef) {
-  const deadline = Date.now() + 10000;
+  const deadline = Date.now() + 30000;
   const check = () => roomRef.child('createdAt').once('value').then((snapshot) => {
     if (snapshot.exists()) return;
     if (Date.now() >= deadline) {
@@ -7926,6 +7926,10 @@ window.joinRoomByCode = function() {
     localStorage.getItem('ayr_firebase_api_key') || '';
   if (!/^[A-Z0-9]{4}$/.test(roomCode)) {
     showToast('⚠️ Vul de vier tekens van de kamercode in.');
+    return;
+  }
+  if (window.roomSession.isHost && window.liveRoom.code === roomCode) {
+    showToast('👑 Dit is jouw eigen kamer. Laat spelers de QR-code scannen of deze code op een andere telefoon invoeren.');
     return;
   }
   if (!/^https:\/\/[^/]+/.test(dbUrl)) {
