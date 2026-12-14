@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1842';
+const APP_VERSION = '20261214-1849';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7765,7 +7765,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
-        : Promise.resolve();
+        : waitForHostRoom(roomRef);
       return roomCheck.then(() => eventsRef.orderByKey().limitToLast(100).once('value'));
     }).then((snapshot) => ({ snapshot, eventsRef, db }));
   }).then(({ snapshot, eventsRef, db }) => {
@@ -7868,11 +7868,11 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
 }
 
 function waitForHostRoom(roomRef) {
-  const deadline = Date.now() + 30000;
+  const deadline = Date.now() + 45000;
   const check = () => roomRef.child('createdAt').once('value').then((snapshot) => {
     if (snapshot.exists()) return;
     if (Date.now() >= deadline) {
-      throw new Error('Deze kamer is nog niet aangemaakt. Laat de host de kamer openen en wachten tot Firebase verbonden is.');
+      throw new Error('Deze kamercode bestaat niet bij de host. Controleer dat de code exact gelijk is aan de code boven de QR van de host.');
     }
     return new Promise((resolve) => setTimeout(resolve, 500)).then(check);
   });
