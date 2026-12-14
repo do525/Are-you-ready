@@ -276,6 +276,14 @@
       <canvas id="dynamic-qr-canvas" width="168" height="168" style="display:none;"></canvas>
     </div>
     <div id="qr-join-url" style="font-size:0.72rem;color:#00f5d4;word-break:break-all;margin-bottom:8px;font-weight:800;"></div>
+    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px;margin-bottom:10px;text-align:left;">
+      <div style="font-weight:900;color:#fee440;margin-bottom:5px;">🔢 Zelf deelnemen met kamercode</div>
+      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de code van de host in. Voor live spelen moeten alle telefoons dezelfde Firebase Database URL gebruiken.</p>
+      <div style="display:flex;gap:6px;">
+        <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="KAMERCODE" style="padding:7px 10px;font-size:0.85rem;text-transform:uppercase;" />
+        <button type="button" class="add-btn" style="font-size:0.78rem;padding:0 12px;white-space:nowrap;" onclick="joinRoomByCode()">Deelnemen</button>
+      </div>
+    </div>
     <div id="qr-connected-players-box" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;text-align:left;">
       <div style="font-weight:900;color:#fee440;margin-bottom:4px;">👥 Gekoppelde Spelers in Kamer:</div>
       <div id="qr-connected-players-list" style="color:#e5e7eb;">Nog geen extra telefoons gekoppeld.</div>
