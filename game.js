@@ -8938,49 +8938,93 @@ window.pressPhoneBuzzer = function() {
 /* =========================================================
    NIEUW KAMERPROTOCOL: één Firebase-session per kamer
    ========================================================= */
-const NEW_ROOM_APP_VERSION = '20261214-2106';
+const NEW_ROOM_APP_VERSION = '20261214-2138';
 window.roomEngine = {
   code: null,
   sessionRef: null,
-  sessionListener: null,
+  pollTimer: null,
   connected: false,
+  authToken: null,
+  dbUrl: null,
+  apiKey: null,
+  lastApply: '',
   clientId: 'phone_' + Math.random().toString(36).substring(2, 12),
 
   async connect(code, isHost) {
-    const dbUrl = localStorage.getItem('ayr_firebase_db_url') ||
-      window.LIVE_SYNC_CONFIG.databaseURL;
-    const apiKey = localStorage.getItem('ayr_firebase_api_key') ||
+    this.dbUrl = (localStorage.getItem('ayr_firebase_db_url') ||
+      window.LIVE_SYNC_CONFIG.databaseURL).replace(/\/$/, '');
+    this.apiKey = localStorage.getItem('ayr_firebase_api_key') ||
       window.LIVE_SYNC_CONFIG.apiKey;
-    if (!dbUrl || !apiKey) throw new Error('Firebase-config ontbreekt.');
+    if (!/^https:\/\//.test(this.dbUrl)) throw new Error('Firebase Database URL ontbreekt.');
+    if (!this.apiKey) throw new Error('Firebase Web API-key ontbreekt.');
 
-    await loadFirebaseSdk();
-    if (!window.firebase.apps.length) {
-      window.firebase.initializeApp({ apiKey, databaseURL: dbUrl });
+    const authResponse = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(this.apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ returnSecureToken: true })
+      }
+    );
+    const authData = await authResponse.json();
+    if (!authResponse.ok) {
+      throw new Error(authData.error && authData.error.message
+        ? firebaseErrorMessage({ message: authData.error.message })
+        : 'Anonieme Firebase-aanmelding mislukt.');
     }
-    await window.firebase.auth().signInAnonymously();
+    this.authToken = authData.idToken;
 
     this.code = code.toUpperCase();
-    this.sessionRef = window.firebase.database().ref('rooms').child(this.code).child('session');
+    this.sessionRef = `${this.dbUrl}/rooms/${encodeURIComponent(this.code)}/session.json?auth=${encodeURIComponent(this.authToken)}`;
     window.roomSession.isHost = isHost;
     window.liveRoom.code = this.code;
     window.liveRoom.connected = true;
     this.connected = true;
 
     if (isHost) {
-      await this.sessionRef.child('createdAt').set(Date.now());
-      await this.sessionRef.child('hostId').set(this.clientId);
+      await this.write({
+        createdAt: Date.now(),
+        hostId: this.clientId,
+        players: {}
+      }, 'PUT');
     }
 
-    if (this.sessionListener) this.sessionListener.off();
-    this.sessionListener = this.sessionRef;
-    this.sessionListener.on('value', (snapshot) => {
-      this.apply(snapshot.val());
-    });
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    await this.poll();
+    this.pollTimer = setInterval(() => this.poll(), 400);
 
     if (!isHost) {
       showGuestJoinPrompt(this.code);
     } else {
       updateFirebaseConnectionStatus(true);
+    }
+  },
+
+  async write(data, method = 'PATCH') {
+    const response = await fetch(this.sessionRef, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || `Firebase schrijfopdracht mislukt (${response.status}).`);
+    }
+  },
+
+  async poll() {
+    if (!this.sessionRef) return;
+    try {
+      const response = await fetch(this.sessionRef, { cache: 'no-store' });
+      if (!response.ok) return;
+      const session = await response.json();
+      if (!session) return;
+      const fingerprint = JSON.stringify(session);
+      if (fingerprint === this.lastApply) return;
+      this.lastApply = fingerprint;
+      this.apply(session);
+    } catch (err) {
+      console.warn('Room REST poll failed:', err);
     }
   },
 
@@ -9009,36 +9053,39 @@ window.roomEngine = {
       if (remotePlayers.length) state.players = remotePlayers;
       if (session.gameId) {
         const changed = state.currentGameId !== session.gameId;
+        const turnChanged = state.turnIndex !== (Number(session.turnIndex) || 0);
         state.currentGameId = session.gameId;
         state.mode = session.mode || state.mode;
         state.turnIndex = Number.isInteger(session.turnIndex) ? session.turnIndex : 0;
         if (changed || document.querySelector('#game-screen:not(.active)')) {
           if (typeof _roomEngineOldStart === 'function') _roomEngineOldStart();
-          enforceMyTurnOnStage();
         }
+        enforceMyTurnOnStage();
       }
     }
   },
 
   async join(name, avatar) {
     if (!this.sessionRef) throw new Error('Niet verbonden met een kamer.');
-    await this.sessionRef.child('players').child(this.clientId).set({
+    await this.write({
+      [`players/${this.clientId}`]: {
       name: name.trim(),
       avatar: avatar || '🦊',
       score: 0,
       joinedAt: Date.now()
-    });
-    await this.sessionRef.child('lastJoin').set({
+      },
+      lastJoin: {
       name: name.trim(),
       avatar: avatar || '🦊',
       clientId: this.clientId,
       joinedAt: Date.now()
-    });
-    await this.sessionRef.child('presence').child(this.clientId).set({
+      },
+      [`presence/${this.clientId}`]: {
       name: name.trim(),
       avatar: avatar || '🦊',
       online: true,
       updatedAt: Date.now()
+      }
     });
     this.connected = true;
     window.liveRoom.connected = true;
@@ -9046,7 +9093,7 @@ window.roomEngine = {
 
   async publishGame() {
     if (!window.roomSession.isHost || !this.sessionRef) return;
-    await this.sessionRef.update({
+    await this.write({
       gameId: state.currentGameId,
       mode: state.mode,
       turnIndex: state.turnIndex,
@@ -9056,7 +9103,7 @@ window.roomEngine = {
 
   async publishTurn() {
     if (!window.roomSession.isHost || !this.sessionRef) return;
-    await this.sessionRef.child('turnIndex').set(state.turnIndex);
+    await this.write({ turnIndex: state.turnIndex });
   },
 
   async publishPlayers() {
