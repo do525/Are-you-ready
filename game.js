@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1852';
+const APP_VERSION = '20261214-1857';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -8336,7 +8336,7 @@ window.nextKahootQuestion = function() {
 };
 
 // Listen to incoming room events
-function registerRoomPlayer(name, avatar) {
+function registerRoomPlayer(name, avatar, clientId) {
   if (!name) return;
   if (!window.roomSession.joinedGuests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
     window.roomSession.joinedGuests.push({ name, avatar });
@@ -8344,6 +8344,18 @@ function registerRoomPlayer(name, avatar) {
   if (!state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
     state.players.push({ name, avatar, score: 0 });
     if (typeof renderPlayerChips === 'function') renderPlayerChips();
+  }
+  if (window.roomSession.isHost && window._firebaseRoomPlayersRef) {
+    const safeClientId = (clientId || ('name_' + name))
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .substring(0, 80);
+    window._firebaseRoomPlayersRef.child(safeClientId).set({
+      name,
+      avatar: avatar || '🦊',
+      ts: Date.now()
+    }).catch((err) => {
+      console.warn('Could not save room player:', firebaseErrorMessage(err));
+    });
   }
   updateQrConnectedPlayersUI();
   showToast(`📱 ${avatar} ${name} is gekoppeld aan de kamer!`);
@@ -8377,7 +8389,7 @@ window.liveRoom.onMessage((msg) => {
   if (!msg || !msg.type || msg.room !== window.liveRoom.code) return;
   if (msg.type === 'PLAYER_JOINED' && msg.payload) {
     const { name, avatar } = msg.payload;
-    registerRoomPlayer(name, avatar);
+    registerRoomPlayer(name, avatar, msg.senderId);
   } else if (msg.type === 'SYNC_GAME_START' && msg.payload) {
     if (!window.roomSession.isHost) {
       state.currentGameId = msg.payload.gameId;
