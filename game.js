@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1828';
+const APP_VERSION = '20261214-1831';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7750,12 +7750,16 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
         : Promise.resolve();
-      return roomCheck.then(() => eventsRef.orderByKey().limitToLast(1).once('value'));
+      return roomCheck.then(() => eventsRef.orderByKey().limitToLast(100).once('value'));
     }).then((snapshot) => ({ snapshot, eventsRef, db }));
   }).then(({ snapshot, eventsRef, db }) => {
     let lastEventKey = null;
     snapshot.forEach((child) => {
       lastEventKey = child.key;
+      const existingVal = child.val();
+      if (existingVal && existingVal.senderId !== window._roomClientId) {
+        window.dispatchEvent(new CustomEvent('live-room-message', { detail: existingVal }));
+      }
     });
     const eventQuery = lastEventKey
       ? eventsRef.orderByKey().startAt(lastEventKey)
@@ -7789,7 +7793,6 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
             clearTimeout(connectionTimeout);
             window._firebaseRoomConnectionPending = false;
             window._firebaseRoomListener.on('child_added', (snap) => {
-              if (snap.key === lastEventKey) return;
               const val = snap.val();
               if (val && val.senderId !== window._roomClientId) {
                 window.dispatchEvent(new CustomEvent('live-room-message', { detail: val }));
