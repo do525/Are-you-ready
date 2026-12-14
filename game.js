@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1819';
+const APP_VERSION = '20261214-1824';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7538,6 +7538,7 @@ try {
   if (!localStorage.getItem('ayr_firebase_api_key')) {
     localStorage.setItem('ayr_firebase_api_key', window.LIVE_SYNC_CONFIG.apiKey);
   }
+  window.LIVE_SYNC_CONFIG.databaseURL = localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL;
   window.LIVE_SYNC_CONFIG.apiKey = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey;
 } catch (err) {}
 
@@ -7901,7 +7902,7 @@ window.openQrModal = function() {
     : 'https://do525.github.io/Are-you-ready/';
   const joinUrl = savedDb && savedKey
     ? `${baseUrl}?v=${APP_VERSION}&r=${roomCode}&db=${encodeURIComponent(savedDb)}&key=${encodeURIComponent(savedKey)}`
-    : `${baseUrl}?v=${APP_VERSION}&r=${roomCode}`;
+    : `${baseUrl}?v=${APP_VERSION}&r=${roomCode}&db=${encodeURIComponent(window.LIVE_SYNC_CONFIG.databaseURL)}&key=${encodeURIComponent(window.LIVE_SYNC_CONFIG.apiKey)}`;
 
   const canvas = document.getElementById('dynamic-qr-canvas');
   const urlEl = document.getElementById('qr-join-url');
@@ -8372,8 +8373,8 @@ window.liveRoom.onMessage((msg) => {
   try {
     const params = new URLSearchParams(window.location.search || '');
     const roomParam = params.get('r');
-    const dbParam = params.get('db') || localStorage.getItem('ayr_firebase_db_url') || '';
-    const keyParam = params.get('key') || localStorage.getItem('ayr_firebase_api_key') || '';
+    const dbParam = params.get('db') || localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL || '';
+    const keyParam = params.get('key') || localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey || '';
     if (!roomParam) return;
     const roomCode = roomParam.trim().toUpperCase();
     window.liveRoom.code = roomCode;
