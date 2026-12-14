@@ -278,7 +278,7 @@
     <div id="qr-join-url" style="font-size:0.72rem;color:#00f5d4;word-break:break-all;margin-bottom:8px;font-weight:800;"></div>
     <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px;margin-bottom:10px;text-align:left;">
       <div style="font-weight:900;color:#fee440;margin-bottom:5px;">🔢 Zelf deelnemen met kamercode</div>
-      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de code van de host in. Voor live spelen moeten alle telefoons dezelfde Firebase Database URL gebruiken.</p>
+      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de code van de host in. Gebruik dezelfde Firebase Database URL en Web API-key als de host.</p>
       <div style="display:flex;gap:6px;">
         <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="KAMERCODE" style="padding:7px 10px;font-size:0.85rem;text-transform:uppercase;" />
         <button type="button" class="add-btn" style="font-size:0.78rem;padding:0 12px;white-space:nowrap;" onclick="joinRoomByCode()">Deelnemen</button>
@@ -289,11 +289,12 @@
       <div id="qr-connected-players-list" style="color:#e5e7eb;">Nog geen extra telefoons gekoppeld.</div>
     </div>
     <details style="text-align:left;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:12px;font-size:0.75rem;">
-      <summary style="cursor:pointer;font-weight:900;color:#00f5d4;">⚙️ Live Server URL (Firebase) instellen</summary>
-      <p style="color:var(--text-muted);margin:6px 0;line-height:1.35;">Plak hier je gratis Firebase Realtime Database URL (bijv. <code>https://jouw-app-default-rtdb.europe-west1.firebasedatabase.app</code>) zodat telefoons op 4G/WiFi live gekoppeld zijn:</p>
-      <div style="display:flex;gap:6px;">
+      <summary style="cursor:pointer;font-weight:900;color:#00f5d4;">⚙️ Firebase verbinden instellen</summary>
+      <p style="color:var(--text-muted);margin:6px 0;line-height:1.35;">Gebruik de Realtime Database URL en Web API-key uit Firebase Projectinstellingen. Zet ook anonieme aanmelding aan bij Authentication. De QR-code deelt deze openbare app-config met deelnemers.</p>
+      <div style="display:flex;flex-direction:column;gap:6px;">
         <input id="firebase-db-url-input" class="text-input" type="url" placeholder="https://...firebasedatabase.app" style="padding:7px 10px;font-size:0.76rem;" />
-        <button type="button" class="add-btn" style="font-size:0.78rem;padding:0 12px;" onclick="saveFirebaseDbUrl()">Opslaan</button>
+        <input id="firebase-api-key-input" class="text-input" type="text" autocomplete="off" placeholder="Firebase Web API-key (AIza...)" style="padding:7px 10px;font-size:0.76rem;" />
+        <button type="button" class="add-btn" style="font-size:0.78rem;padding:8px 12px;" onclick="saveFirebaseDbUrl()">Opslaan en verbinden</button>
       </div>
     </details>
     <button id="close-qr-ok-btn" class="primary-btn cyan" onclick="closeQrModal()">Sluiten</button>
