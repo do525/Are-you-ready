@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1857';
+const APP_VERSION = '20261214-2008';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7839,6 +7839,11 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
                 if (window.roomSession.isHost) return;
                 applyRemoteRoomState(snapshot.val());
               });
+              window._firebaseRoomStateRef.once('value').then((snapshot) => {
+                if (!window.roomSession.isHost) {
+                  applyRemoteRoomState(snapshot.val());
+                }
+              }).catch(() => {});
             }
             resolve();
           }
@@ -8123,22 +8128,7 @@ startCurrentGame = function() {
   }
   _origStartCurrentGame();
   enforceMyTurnOnStage();
-
-  if (window.liveRoom.code && window.roomSession.isHost) {
-    const gameState = {
-      gameId: state.currentGameId,
-      mode: state.mode,
-      players: state.players,
-      turnIndex: state.turnIndex,
-      kahootIndex: window.roomSession.kahootIndex
-    };
-    window.liveRoom.send('SYNC_GAME_START', gameState);
-    if (window._firebaseRoomStateRef) {
-      window._firebaseRoomStateRef.set(gameState).catch((err) => {
-        showToast(`⚠️ Spelstatus niet gesynchroniseerd: ${firebaseErrorMessage(err)}`);
-      });
-    }
-  }
+  broadcastRoomGameState();
 };
 
 // Wrap nextTurn so turn changes sync across phones and lock non-active players
@@ -8336,12 +8326,32 @@ window.nextKahootQuestion = function() {
 };
 
 // Listen to incoming room events
+function broadcastRoomGameState() {
+  if (!window.liveRoom.code || !window.roomSession.isHost) return;
+  const gameState = {
+    gameId: state.currentGameId,
+    mode: state.mode,
+    players: state.players,
+    turnIndex: state.turnIndex,
+    kahootIndex: window.roomSession.kahootIndex
+  };
+  window.liveRoom.send('SYNC_GAME_START', gameState);
+  if (window._firebaseRoomStateRef) {
+    window._firebaseRoomStateRef.set(gameState).catch((err) => {
+      showToast(`⚠️ Spelstatus niet gesynchroniseerd: ${firebaseErrorMessage(err)}`);
+    });
+  }
+}
+
 function registerRoomPlayer(name, avatar, clientId) {
   if (!name) return;
-  if (!window.roomSession.joinedGuests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+  const normalizedName = name.toLowerCase();
+  const isNewGuest = !window.roomSession.joinedGuests.some(g => g.name.toLowerCase() === normalizedName);
+  const isNewPlayer = !state.players.some(p => p.name.toLowerCase() === normalizedName);
+  if (isNewGuest) {
     window.roomSession.joinedGuests.push({ name, avatar });
   }
-  if (!state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+  if (isNewPlayer) {
     state.players.push({ name, avatar, score: 0 });
     if (typeof renderPlayerChips === 'function') renderPlayerChips();
   }
@@ -8358,16 +8368,13 @@ function registerRoomPlayer(name, avatar, clientId) {
     });
   }
   updateQrConnectedPlayersUI();
-  showToast(`📱 ${avatar} ${name} is gekoppeld aan de kamer!`);
+  if (isNewGuest || isNewPlayer) {
+    showToast(`📱 ${avatar} ${name} is gekoppeld aan de kamer!`);
+  }
   const gameScreen = document.getElementById('game-screen');
-  if (window.roomSession.isHost && gameScreen && gameScreen.classList.contains('active')) {
-    window.liveRoom.send('SYNC_GAME_START', {
-      gameId: state.currentGameId,
-      mode: state.mode,
-      players: state.players,
-      turnIndex: state.turnIndex,
-      kahootIndex: window.roomSession.kahootIndex
-    });
+  if (window.roomSession.isHost && (isNewGuest || isNewPlayer) &&
+      gameScreen && gameScreen.classList.contains('active')) {
+    broadcastRoomGameState();
   }
 }
 
@@ -8392,16 +8399,8 @@ window.liveRoom.onMessage((msg) => {
     registerRoomPlayer(name, avatar, msg.senderId);
   } else if (msg.type === 'SYNC_GAME_START' && msg.payload) {
     if (!window.roomSession.isHost) {
-      state.currentGameId = msg.payload.gameId;
-      state.mode = msg.payload.mode || state.mode;
-      if (Array.isArray(msg.payload.players) && msg.payload.players.length) {
-        state.players = msg.payload.players;
-      }
-      state.turnIndex = msg.payload.turnIndex || 0;
-      window.roomSession.kahootIndex = msg.payload.kahootIndex || 0;
-      window.roomSession.myKahootChoice = null;
-      _origStartCurrentGame();
-      enforceMyTurnOnStage();
+      applyRemoteRoomState(msg.payload);
+      showToast(`🚀 De spelleider start: ${document.getElementById('active-game-title')?.textContent || 'het spel'}!`);
     }
   } else if (msg.type === 'SYNC_TURN' && msg.payload) {
     state.turnIndex = msg.payload.turnIndex ?? state.turnIndex;
