@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1834';
+const APP_VERSION = '20261214-1840';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7731,6 +7731,12 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
   if (window._firebaseRoomPlayersRef && window._firebaseRoomPlayersRef.off) {
     window._firebaseRoomPlayersRef.off();
   }
+  if (window._firebaseRoomStateRef && window._firebaseRoomStateRef.off) {
+    window._firebaseRoomStateRef.off();
+  }
+  if (window._firebaseRoomStateRef && window._firebaseRoomStateRef.off) {
+    window._firebaseRoomStateRef.off();
+  }
   window._firebaseRoomPlayersListenerAttached = false;
   window._firebaseRoomRef = null;
   window._firebaseRoomListener = null;
@@ -7751,6 +7757,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     const roomRef = db.ref('rooms/' + roomCode);
     const eventsRef = roomRef.child('events');
     window._firebaseRoomPlayersRef = roomRef.child('players');
+    window._firebaseRoomStateRef = roomRef.child('state');
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
@@ -7808,13 +7815,22 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
               updateFirebaseConnectionStatus(false);
               showToast(`⚠️ Geen toegang tot deze kamer: ${firebaseErrorMessage(err)}`);
             });
-            if (window.roomSession.isHost && window._firebaseRoomPlayersRef && !window._firebaseRoomPlayersListenerAttached) {
+            if (window._firebaseRoomPlayersRef && !window._firebaseRoomPlayersListenerAttached) {
               window._firebaseRoomPlayersListenerAttached = true;
-              window._firebaseRoomPlayersRef.on('child_added', (snap) => {
-                const player = snap.val();
-                if (player && player.name) {
-                  registerRoomPlayer(player.name, player.avatar || '🦊');
-                }
+              window._firebaseRoomPlayersRef.on('value', (snapshot) => {
+                if (!window.roomSession.isHost) return;
+                snapshot.forEach((child) => {
+                  const player = child.val();
+                  if (player && player.name) {
+                    registerRoomPlayer(player.name, player.avatar || '🦊');
+                  }
+                });
+              });
+            }
+            if (window._firebaseRoomStateRef) {
+              window._firebaseRoomStateRef.on('value', (snapshot) => {
+                if (window.roomSession.isHost) return;
+                applyRemoteRoomState(snapshot.val());
               });
             }
             resolve();
@@ -8085,13 +8101,19 @@ startCurrentGame = function() {
   enforceMyTurnOnStage();
 
   if (window.liveRoom.code && window.roomSession.isHost) {
-    window.liveRoom.send('SYNC_GAME_START', {
+    const gameState = {
       gameId: state.currentGameId,
       mode: state.mode,
       players: state.players,
       turnIndex: state.turnIndex,
       kahootIndex: window.roomSession.kahootIndex
-    });
+    };
+    window.liveRoom.send('SYNC_GAME_START', gameState);
+    if (window._firebaseRoomStateRef) {
+      window._firebaseRoomStateRef.set(gameState).catch((err) => {
+        showToast(`⚠️ Spelstatus niet gesynchroniseerd: ${firebaseErrorMessage(err)}`);
+      });
+    }
   }
 };
 
@@ -8311,6 +8333,20 @@ function registerRoomPlayer(name, avatar) {
       kahootIndex: window.roomSession.kahootIndex
     });
   }
+}
+
+function applyRemoteRoomState(remoteState) {
+  if (!remoteState || !remoteState.gameId) return;
+  state.currentGameId = remoteState.gameId;
+  state.mode = remoteState.mode || state.mode;
+  if (Array.isArray(remoteState.players) && remoteState.players.length) {
+    state.players = remoteState.players;
+  }
+  state.turnIndex = remoteState.turnIndex || 0;
+  window.roomSession.kahootIndex = remoteState.kahootIndex || 0;
+  window.roomSession.myKahootChoice = null;
+  _origStartCurrentGame();
+  enforceMyTurnOnStage();
 }
 
 window.liveRoom.onMessage((msg) => {
