@@ -7517,11 +7517,7 @@ forceInitTopBarButtons();
 
 
 /* =========================
-   REALTIME KAMER-KOPPELING (OPT-IN VIA FIREBASE CONFIG)
-   =========================================================
-   Vul hieronder je Firebase Realtime Database config in zodra je de app
-   op een HTTPS-server zet, zodat andere telefoons na het scannen van de QR-code
-   echt live kunnen koppelen en stemmen/antwoorden kunnen sturen.
+   REALTIME KAMER-KOPPELING
    ========================= */
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7566,43 +7562,6 @@ window.addEventListener('live-room-message', (e) => {
     try { fn(e.detail); } catch (err) {}
   });
 });
-
-(function initLiveRoomFromUrl() {
-  try {
-    const params = new URLSearchParams(window.location.search || '');
-    const roomParam = params.get('r');
-    if (!roomParam) return;
-    window.liveRoom.code = roomParam.trim().toUpperCase();
-
-    if (window.LIVE_SYNC_CONFIG && window.LIVE_SYNC_CONFIG.enabled && window.LIVE_SYNC_CONFIG.databaseURL) {
-      const s1 = document.createElement('script');
-      s1.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
-      s1.onload = () => {
-        const s2 = document.createElement('script');
-        s2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
-        s2.onload = () => {
-          if (!window.firebase.apps.length) {
-            window.firebase.initializeApp(window.LIVE_SYNC_CONFIG);
-          }
-          const db = window.firebase.database();
-          const ref = db.ref('rooms/' + window.liveRoom.code + '/events');
-          window._firebaseRoomRef = ref;
-          window.liveRoom.connected = true;
-          ref.on('child_added', (snap) => {
-            const val = snap.val();
-            if (val) {
-              window.dispatchEvent(new CustomEvent('live-room-message', { detail: val }));
-            }
-          });
-        };
-        document.head.appendChild(s2);
-      };
-      document.head.appendChild(s1);
-    }
-  } catch (err) {}
-})();
-
-
 
 const QR_ONLY_GAME_IDS = ['kahoot', 'stemRonde', 'wieVanDeTwee', 'snelleVinger', 'uno', 'pesten', 'rumikub', 'explodingKittens'];
 const SIMULTANEOUS_QR_GAME_IDS = ['kahoot', 'stemRonde', 'wieVanDeTwee', 'snelleVinger'];
@@ -7745,11 +7704,19 @@ function connectFirebaseDatabase(dbUrl, roomCode) {
       : roomRef.child('createdAt').once('value').then((snapshot) => {
         if (!snapshot.exists()) throw new Error('Deze kamercode bestaat niet. Controleer de code bij de host.');
       });
-    return roomCheck.then(() => eventsRef.once('value')).then(() => {
+    return roomCheck.then(() => eventsRef.orderByKey().limitToLast(1).once('value')).then((snapshot) => {
+      let lastEventKey = null;
+      snapshot.forEach((child) => {
+        lastEventKey = child.key;
+      });
       window._firebaseRoomRef = eventsRef;
-      window._firebaseRoomListener = eventsRef.limitToLast(40);
+      const eventQuery = lastEventKey
+        ? eventsRef.orderByKey().startAt(lastEventKey)
+        : eventsRef.orderByKey();
+      window._firebaseRoomListener = eventQuery;
       window.liveRoom.connected = true;
       window._firebaseRoomListener.on('child_added', (snap) => {
+        if (snap.key === lastEventKey) return;
         const val = snap.val();
         if (val && val.senderId !== window._roomClientId) {
           window.dispatchEvent(new CustomEvent('live-room-message', { detail: val }));
