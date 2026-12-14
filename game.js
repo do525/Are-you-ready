@@ -7519,6 +7519,8 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
+const APP_VERSION = '20261214-1748';
+
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
   apiKey: "AIzaSyBGvOXwzpdGw_2qkn6CCGUDjKglxoJBAfo",
@@ -7835,8 +7837,8 @@ window.openQrModal = function() {
     ? window.location.href.split('#')[0].split('?')[0]
     : 'https://do525.github.io/Are-you-ready/';
   const joinUrl = savedDb && savedKey
-    ? `${baseUrl}?r=${roomCode}&db=${encodeURIComponent(savedDb)}&key=${encodeURIComponent(savedKey)}`
-    : `${baseUrl}?r=${roomCode}`;
+    ? `${baseUrl}?v=${APP_VERSION}&r=${roomCode}&db=${encodeURIComponent(savedDb)}&key=${encodeURIComponent(savedKey)}`
+    : `${baseUrl}?v=${APP_VERSION}&r=${roomCode}`;
 
   const canvas = document.getElementById('dynamic-qr-canvas');
   const urlEl = document.getElementById('qr-join-url');
