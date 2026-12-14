@@ -26,6 +26,10 @@
           ".read": "auth != null",
           ".write": "auth != null"
         },
+        "session": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
         "state": {
           ".read": "auth != null",
           ".write": "auth != null"

@@ -8934,3 +8934,224 @@ window.pressPhoneBuzzer = function() {
   renderSnelleVinger();
   window.liveRoom.send('BUZZ_HIT', { playerName: me });
 };
+
+/* =========================================================
+   NIEUW KAMERPROTOCOL: één Firebase-session per kamer
+   ========================================================= */
+const NEW_ROOM_APP_VERSION = '20261214-2106';
+window.roomEngine = {
+  code: null,
+  sessionRef: null,
+  sessionListener: null,
+  connected: false,
+  clientId: 'phone_' + Math.random().toString(36).substring(2, 12),
+
+  async connect(code, isHost) {
+    const dbUrl = localStorage.getItem('ayr_firebase_db_url') ||
+      window.LIVE_SYNC_CONFIG.databaseURL;
+    const apiKey = localStorage.getItem('ayr_firebase_api_key') ||
+      window.LIVE_SYNC_CONFIG.apiKey;
+    if (!dbUrl || !apiKey) throw new Error('Firebase-config ontbreekt.');
+
+    await loadFirebaseSdk();
+    if (!window.firebase.apps.length) {
+      window.firebase.initializeApp({ apiKey, databaseURL: dbUrl });
+    }
+    await window.firebase.auth().signInAnonymously();
+
+    this.code = code.toUpperCase();
+    this.sessionRef = window.firebase.database().ref('rooms').child(this.code).child('session');
+    window.roomSession.isHost = isHost;
+    window.liveRoom.code = this.code;
+    window.liveRoom.connected = true;
+    this.connected = true;
+
+    if (isHost) {
+      await this.sessionRef.child('createdAt').set(Date.now());
+      await this.sessionRef.child('hostId').set(this.clientId);
+    }
+
+    if (this.sessionListener) this.sessionListener.off();
+    this.sessionListener = this.sessionRef;
+    this.sessionListener.on('value', (snapshot) => {
+      this.apply(snapshot.val());
+    });
+
+    if (!isHost) {
+      showGuestJoinPrompt(this.code);
+    } else {
+      updateFirebaseConnectionStatus(true);
+    }
+  },
+
+  apply(session) {
+    if (!session) return;
+
+    const playersById = session.players || {};
+    const remotePlayers = Object.keys(playersById).map((id) => {
+      const p = playersById[id];
+      return { name: p.name, avatar: p.avatar || '🦊', score: Number(p.score) || 0 };
+    }).filter((p) => p.name);
+
+    if (window.roomSession.isHost) {
+      remotePlayers.forEach((p) => {
+        if (!window.roomSession.joinedGuests.some(g =>
+          g.name.toLowerCase() === p.name.toLowerCase())) {
+          window.roomSession.joinedGuests.push(p);
+        }
+        if (!state.players.some(local => local.name.toLowerCase() === p.name.toLowerCase())) {
+          state.players.push(p);
+        }
+      });
+      if (typeof renderPlayerChips === 'function') renderPlayerChips();
+      updateQrConnectedPlayersUI();
+    } else {
+      if (remotePlayers.length) state.players = remotePlayers;
+      if (session.gameId) {
+        const changed = state.currentGameId !== session.gameId;
+        state.currentGameId = session.gameId;
+        state.mode = session.mode || state.mode;
+        state.turnIndex = Number.isInteger(session.turnIndex) ? session.turnIndex : 0;
+        if (changed || document.querySelector('#game-screen:not(.active)')) {
+          if (typeof _roomEngineOldStart === 'function') _roomEngineOldStart();
+          enforceMyTurnOnStage();
+        }
+      }
+    }
+  },
+
+  async join(name, avatar) {
+    if (!this.sessionRef) throw new Error('Niet verbonden met een kamer.');
+    await this.sessionRef.child('players').child(this.clientId).set({
+      name: name.trim(),
+      avatar: avatar || '🦊',
+      score: 0,
+      joinedAt: Date.now()
+    });
+    await this.sessionRef.child('lastJoin').set({
+      name: name.trim(),
+      avatar: avatar || '🦊',
+      clientId: this.clientId,
+      joinedAt: Date.now()
+    });
+    await this.sessionRef.child('presence').child(this.clientId).set({
+      name: name.trim(),
+      avatar: avatar || '🦊',
+      online: true,
+      updatedAt: Date.now()
+    });
+    this.connected = true;
+    window.liveRoom.connected = true;
+  },
+
+  async publishGame() {
+    if (!window.roomSession.isHost || !this.sessionRef) return;
+    await this.sessionRef.update({
+      gameId: state.currentGameId,
+      mode: state.mode,
+      turnIndex: state.turnIndex,
+      startedAt: Date.now()
+    });
+  },
+
+  async publishTurn() {
+    if (!window.roomSession.isHost || !this.sessionRef) return;
+    await this.sessionRef.child('turnIndex').set(state.turnIndex);
+  },
+
+  async publishPlayers() {
+    if (!window.roomSession.isHost || !this.sessionRef) return;
+    const updates = {};
+    state.players.forEach((p) => {
+      const id = 'host_' + p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      updates[id] = { name: p.name, avatar: p.avatar || '🦊', score: Number(p.score) || 0 };
+    });
+    await this.sessionRef.child('players').update(updates);
+  }
+};
+
+window._roomEngineOldStart = startCurrentGame;
+const roomEngineOldNextTurn = nextTurn;
+
+window.openQrModal = function() {
+  const oldModal = document.getElementById('qr-modal');
+  if (oldModal) oldModal.classList.add('open');
+  const code = window.liveRoom.code || Math.random().toString(36).substring(2, 6).toUpperCase();
+  window.liveRoom.code = code;
+  window.roomSession.isHost = true;
+  const urlEl = document.getElementById('qr-join-url');
+  const baseUrl = window.location.href.startsWith('http')
+    ? window.location.href.split('#')[0].split('?')[0]
+    : 'https://do525.github.io/Are-you-ready/';
+  const db = localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL;
+  const key = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey;
+  const joinUrl = `${baseUrl}?v=${NEW_ROOM_APP_VERSION}&r=${code}&db=${encodeURIComponent(db)}&key=${encodeURIComponent(key)}`;
+  if (urlEl) urlEl.textContent = `Kamer ${code} • ${joinUrl}`;
+  const canvas = document.getElementById('dynamic-qr-canvas');
+  if (typeof drawRealQrToCanvas === 'function') drawRealQrToCanvas(canvas, joinUrl);
+  roomEngine.connect(code, true).catch((err) => {
+    showToast(`⚠️ Kamer kon niet starten: ${firebaseErrorMessage(err)}`);
+  });
+};
+
+window.joinRoomByCode = function() {
+  const code = (document.getElementById('join-room-code-input')?.value || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{4}$/.test(code)) {
+    showToast('⚠️ Vul een geldige vier-cijferige kamercode in.');
+    return;
+  }
+  roomEngine.connect(code, false).then(() => {
+    showGuestJoinPrompt(code);
+  }).catch((err) => showToast(`⚠️ Deelnemen mislukt: ${firebaseErrorMessage(err)}`));
+};
+
+window.confirmGuestPlayerJoin = async function() {
+  const name = (document.getElementById('guest-name-input')?.value || '').trim() ||
+    ('Speler ' + (state.players.length + 1));
+  const avatar = document.getElementById('guest-avatar-select')?.value || '🦊';
+  try {
+    await roomEngine.join(name, avatar);
+    window.roomSession.isHost = false;
+    window.roomSession.myPlayerName = name;
+    window.roomSession.myAvatar = avatar;
+    document.getElementById('guest-claim-modal')?.classList.remove('open');
+    applyGuestHubLock();
+    enforceMyTurnOnStage();
+    showToast(`✅ Jij speelt als ${avatar} ${name}!`);
+  } catch (err) {
+    showToast(`⚠️ Koppelen mislukt: ${firebaseErrorMessage(err)}`);
+  }
+};
+
+const roomEngineOldStartWrapper = startCurrentGame;
+startCurrentGame = function() {
+  if (window.liveRoom.code && !window.roomSession.isHost) {
+    showToast('👑 Alleen de spelleider kiest het spel!');
+    return;
+  }
+  roomEngineOldStartWrapper();
+  roomEngine.publishGame();
+  enforceMyTurnOnStage();
+};
+
+nextTurn = function() {
+  roomEngineOldNextTurn();
+  roomEngine.publishTurn();
+  setTimeout(enforceMyTurnOnStage, 30);
+};
+
+(function initNewRoomFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const code = (params.get('r') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(code)) return;
+    const db = params.get('db');
+    const key = params.get('key');
+    if (db) localStorage.setItem('ayr_firebase_db_url', db);
+    if (key) localStorage.setItem('ayr_firebase_api_key', key);
+    window.roomSession.isHost = false;
+    roomEngine.connect(code, false).catch((err) => {
+      showToast(`⚠️ Kamer niet bereikbaar: ${firebaseErrorMessage(err)}`);
+    });
+  } catch (err) {}
+})();
