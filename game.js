@@ -7521,7 +7521,7 @@ forceInitTopBarButtons();
    ========================= */
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
-  apiKey: "",
+  apiKey: "AIzaSyBGvOXwzpdGw_2qkn6CCGUDjKglxoJBAfo",
   authDomain: "",
   databaseURL: "https://are-you-ready-74b77-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: ""
@@ -7533,7 +7533,10 @@ try {
   if (!localStorage.getItem('ayr_firebase_db_url')) {
     localStorage.setItem('ayr_firebase_db_url', DEFAULT_LIVE_DATABASE_URL);
   }
-  window.LIVE_SYNC_CONFIG.apiKey = localStorage.getItem('ayr_firebase_api_key') || '';
+  if (!localStorage.getItem('ayr_firebase_api_key')) {
+    localStorage.setItem('ayr_firebase_api_key', window.LIVE_SYNC_CONFIG.apiKey);
+  }
+  window.LIVE_SYNC_CONFIG.apiKey = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey;
 } catch (err) {}
 
 window.liveRoom = {
