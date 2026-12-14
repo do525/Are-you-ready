@@ -1298,6 +1298,18 @@ function addPlayerFromInput() {
 /* =========================
    7. START ACTIEVE GAME
    ========================= */
+function renderUnavailableRoomGame() {
+  const stage = document.getElementById('game-stage');
+  if (stage) {
+    stage.innerHTML = `
+      <div style="width:min(420px,90vw);margin:auto;text-align:center;padding:24px;border:1.5px solid var(--neon-cyan);border-radius:20px;background:rgba(9,9,15,.92);">
+        <div style="font-size:3rem;">📱</div>
+        <div style="font-family:'Fredoka',sans-serif;font-size:1.25rem;margin:8px 0;">Deze game is nog niet beschikbaar</div>
+        <div style="color:var(--text-muted);font-size:.86rem;">Probeer een andere game of controleer of alle benodigde bestanden zijn geladen.</div>
+      </div>`;
+  }
+}
+
 function startCurrentGame() {
   if (state.currentGameId === 'vraagMaarRaak' && state.vmrSelectedCats.length === 0) {
     showToast('⚠️ Kies minimaal 1 categorie om te starten!');
@@ -1354,10 +1366,10 @@ function startCurrentGame() {
     stemRonde: renderStemRonde,
     wieVanDeTwee: renderWieVanDeTwee,
     snelleVinger: initSnelleVinger,
-    uno: initUnoRoomGame,
-    pesten: initPestenRoomGame,
-    rumikub: initRumikubRoomGame,
-    explodingKittens: initExplodingKittensRoomGame
+    uno: typeof initUnoRoomGame === 'function' ? initUnoRoomGame : renderUnavailableRoomGame,
+    pesten: typeof initPestenRoomGame === 'function' ? initPestenRoomGame : renderUnavailableRoomGame,
+    rumikub: typeof initRumikubRoomGame === 'function' ? initRumikubRoomGame : renderUnavailableRoomGame,
+    explodingKittens: typeof initExplodingKittensRoomGame === 'function' ? initExplodingKittensRoomGame : renderUnavailableRoomGame
   };
   (runners[state.currentGameId] || renderPimpampet)();
 }
@@ -6310,12 +6322,16 @@ window.addEventListener('DOMContentLoaded', () => {
     closeQuickGrid();
     showScreen('splash-screen');
   });
-  document.getElementById('top-games-grid-btn').addEventListener('click', () => {
-    const panel = document.getElementById('quick-grid-panel');
-    if (panel.classList.contains('open')) closeQuickGrid();
-    else openQuickGrid();
-  });
-  document.getElementById('quick-grid-close-btn').addEventListener('click', closeQuickGrid);
+  const topGamesBtn = document.getElementById('top-games-grid-btn');
+  const quickGridPanel = document.getElementById('quick-grid-panel');
+  const quickGridCloseBtn = document.getElementById('quick-grid-close-btn');
+  if (topGamesBtn && quickGridPanel) {
+    topGamesBtn.addEventListener('click', () => {
+      if (quickGridPanel.classList.contains('open')) closeQuickGrid();
+      else openQuickGrid();
+    });
+  }
+  if (quickGridCloseBtn) quickGridCloseBtn.addEventListener('click', closeQuickGrid);
 
   document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
     state.soundOn = !state.soundOn;
