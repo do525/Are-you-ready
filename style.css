@@ -1825,6 +1825,9 @@
   text-align: center;
   margin-bottom: 6px;
 }
+#game-stage[data-turn-locked="true"] > :not(.turn-lock-banner) {
+  pointer-events: none !important;
+}
 .kahoot-pad-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
