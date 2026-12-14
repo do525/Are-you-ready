@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1802';
+const APP_VERSION = '20261214-1815';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7756,44 +7756,64 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     snapshot.forEach((child) => {
       lastEventKey = child.key;
     });
-    window._firebaseRoomRef = eventsRef;
     const eventQuery = lastEventKey
       ? eventsRef.orderByKey().startAt(lastEventKey)
       : eventsRef.orderByKey();
     window._firebaseRoomListener = eventQuery;
     window._firebaseConnectionStatusRef = db.ref('.info/connected');
-    window._firebaseConnectionStatusRef.on('value', (connectionSnapshot) => {
-      const connected = connectionSnapshot.val() === true;
-      window.liveRoom.connected = connected;
-      window._firebaseRoomRef = connected ? eventsRef : null;
-      updateFirebaseConnectionStatus(connected);
-      if (!connected && !window._firebaseRoomConnectionPending) {
-        window._firebaseRoomConnectionKey = null;
-        window._firebaseRoomConnectionPromise = null;
-      }
-    }, (err) => {
-      window.liveRoom.connected = false;
-      window._firebaseRoomRef = null;
-      updateFirebaseConnectionStatus(false);
-      showToast(`⚠️ Firebase-status niet beschikbaar: ${firebaseErrorMessage(err)}`);
-    });
-    window.liveRoom.connected = true;
-    window._firebaseRoomRef = eventsRef;
-    window._firebaseRoomConnectionPending = false;
-    updateFirebaseConnectionStatus(true);
-    window._firebaseRoomListener.on('child_added', (snap) => {
-      if (snap.key === lastEventKey) return;
-      const val = snap.val();
-      if (val && val.senderId !== window._roomClientId) {
-        window.dispatchEvent(new CustomEvent('live-room-message', { detail: val }));
-      }
-    }, (err) => {
-      window.liveRoom.connected = false;
-      window._firebaseRoomRef = null;
-      window._firebaseRoomConnectionKey = null;
-      window._firebaseRoomConnectionPromise = null;
-      updateFirebaseConnectionStatus(false);
-      showToast(`⚠️ Geen toegang tot deze kamer: ${firebaseErrorMessage(err)}`);
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const connectionTimeout = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        window.liveRoom.connected = false;
+        window._firebaseRoomRef = null;
+        window._firebaseRoomConnectionPending = false;
+        if (window._firebaseConnectionStatusRef && window._firebaseConnectionStatusRef.off) {
+          window._firebaseConnectionStatusRef.off();
+        }
+        if (window._firebaseRoomListener && window._firebaseRoomListener.off) {
+          window._firebaseRoomListener.off();
+        }
+        reject(new Error('Firebase verbindt niet binnen 15 seconden. Controleer internet en Firebase-configuratie.'));
+      }, 15000);
+      window._firebaseConnectionStatusRef.on('value', (connectionSnapshot) => {
+        const connected = connectionSnapshot.val() === true;
+        window.liveRoom.connected = connected;
+        window._firebaseRoomRef = connected ? eventsRef : null;
+        updateFirebaseConnectionStatus(connected);
+        if (connected) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(connectionTimeout);
+            window._firebaseRoomConnectionPending = false;
+            window._firebaseRoomListener.on('child_added', (snap) => {
+              if (snap.key === lastEventKey) return;
+              const val = snap.val();
+              if (val && val.senderId !== window._roomClientId) {
+                window.dispatchEvent(new CustomEvent('live-room-message', { detail: val }));
+              }
+            }, (err) => {
+              window.liveRoom.connected = false;
+              window._firebaseRoomRef = null;
+              updateFirebaseConnectionStatus(false);
+              showToast(`⚠️ Geen toegang tot deze kamer: ${firebaseErrorMessage(err)}`);
+            });
+            resolve();
+          }
+        }
+      }, (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(connectionTimeout);
+        }
+        window.liveRoom.connected = false;
+        window._firebaseRoomRef = null;
+        window._firebaseRoomConnectionPending = false;
+        updateFirebaseConnectionStatus(false);
+        showToast(`⚠️ Firebase-status niet beschikbaar: ${firebaseErrorMessage(err)}`);
+        reject(err);
+      });
     });
   }).catch((err) => {
     window.liveRoom.connected = false;
@@ -7835,11 +7855,6 @@ window.liveRoom.send = function(eventType, payload) {
   };
   if (window.LIVE_SYNC_CONFIG && window.LIVE_SYNC_CONFIG.enabled) {
     return window._firebaseRoomRef.push(msg).then(() => true).catch((err) => {
-      window.liveRoom.connected = false;
-      window._firebaseRoomRef = null;
-      window._firebaseRoomConnectionKey = null;
-      window._firebaseRoomConnectionPromise = null;
-      updateFirebaseConnectionStatus(false);
       showToast(`⚠️ Bericht niet verzonden: ${firebaseErrorMessage(err)}`);
       return false;
     });
