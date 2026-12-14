@@ -7524,12 +7524,20 @@ forceInitTopBarButtons();
    echt live kunnen koppelen en stemmen/antwoorden kunnen sturen.
    ========================= */
 window.LIVE_SYNC_CONFIG = {
-  enabled: false,
+  enabled: true,
   apiKey: "",
   authDomain: "",
-  databaseURL: "",
+  databaseURL: "https://are-you-ready-74b77-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: ""
 };
+
+const DEFAULT_LIVE_DATABASE_URL = window.LIVE_SYNC_CONFIG.databaseURL;
+
+try {
+  if (!localStorage.getItem('ayr_firebase_db_url')) {
+    localStorage.setItem('ayr_firebase_db_url', DEFAULT_LIVE_DATABASE_URL);
+  }
+} catch (err) {}
 
 window.liveRoom = {
   code: null,
