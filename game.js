@@ -7519,7 +7519,7 @@ forceInitTopBarButtons();
 /* =========================
    REALTIME KAMER-KOPPELING
    ========================= */
-const APP_VERSION = '20261214-1849';
+const APP_VERSION = '20261214-1852';
 
 window.LIVE_SYNC_CONFIG = {
   enabled: true,
@@ -7765,7 +7765,7 @@ function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONF
     return window.firebase.auth().signInAnonymously().then(() => {
       const roomCheck = window.roomSession.isHost
         ? roomRef.child('createdAt').set(Date.now())
-        : waitForHostRoom(roomRef);
+        : Promise.resolve();
       return roomCheck.then(() => eventsRef.orderByKey().limitToLast(100).once('value'));
     }).then((snapshot) => ({ snapshot, eventsRef, db }));
   }).then(({ snapshot, eventsRef, db }) => {
@@ -8055,7 +8055,10 @@ window.confirmGuestPlayerJoin = async function() {
   }
   let joined = false;
   try {
-    await connectFirebaseDatabase(dbUrl, window.liveRoom.code, apiKey);
+    await Promise.race([
+      connectFirebaseDatabase(dbUrl, window.liveRoom.code, apiKey),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Firebase verbindt te langzaam. Controleer internetverbinding en probeer opnieuw.')), 12000))
+    ]);
     if (!window.liveRoom.connected) {
       showToast('⚠️ Nog geen actieve verbinding. Probeer het zo opnieuw.');
       return;
