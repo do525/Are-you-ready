@@ -282,9 +282,9 @@
     <div id="qr-connection-status" role="status" style="font-size:0.74rem;color:#facc15;margin-bottom:8px;font-weight:800;"></div>
     <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px;margin-bottom:10px;text-align:left;">
       <div style="font-weight:900;color:#fee440;margin-bottom:5px;">🔢 Zelf deelnemen met kamercode</div>
-      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de code van de host in. Gebruik dezelfde Firebase Database URL en Web API-key als de host.</p>
+      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul alleen de vier tekens van de code in. Je wordt automatisch als speler toegevoegd.</p>
       <div style="display:flex;gap:6px;">
-        <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="KAMERCODE" style="padding:7px 10px;font-size:0.85rem;text-transform:uppercase;" />
+        <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="KAMERCODE" style="padding:7px 10px;font-size:0.85rem;text-transform:uppercase;" onkeydown="if(event.key==='Enter')joinRoomByCode()" />
         <button type="button" class="add-btn" style="font-size:0.78rem;padding:0 12px;white-space:nowrap;" onclick="joinRoomByCode()">Deelnemen</button>
       </div>
     </div>
@@ -297,7 +297,7 @@
     </div>
     <details style="text-align:left;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:12px;font-size:0.75rem;">
       <summary style="cursor:pointer;font-weight:900;color:#00f5d4;">⚙️ Firebase verbinden instellen</summary>
-      <p style="color:var(--text-muted);margin:6px 0;line-height:1.35;">Gebruik de Realtime Database URL en Web API-key uit Firebase Projectinstellingen. Zet ook anonieme aanmelding aan bij Authentication. De QR-code deelt deze openbare app-config met deelnemers.</p>
+      <p style="color:var(--text-muted);margin:6px 0;line-height:1.35;">Deze instellingen zijn alleen nodig als de spelleider een eigen Firebase-project gebruikt. Deelnemers hoeven niets in te vullen; de QR-code of kamercode is genoeg.</p>
       <div style="display:flex;flex-direction:column;gap:6px;">
         <input id="firebase-db-url-input" class="text-input" type="url" placeholder="https://...firebasedatabase.app" style="padding:7px 10px;font-size:0.76rem;" />
         <input id="firebase-api-key-input" class="text-input" type="text" autocomplete="off" placeholder="Firebase Web API-key (AIza...)" style="padding:7px 10px;font-size:0.76rem;" />
@@ -305,21 +305,6 @@
       </div>
     </details>
     <button id="close-qr-ok-btn" class="primary-btn cyan" onclick="closeQrModal()">Sluiten</button>
-  </div>
-</div>
-
-<!-- SPELER KIEZEN MODAL VOOR DEELNEMERS DIE VIA QR BINNENKOMEN -->
-<div id="guest-claim-modal" class="modal-backdrop">
-  <div class="modal-card" style="text-align:center;">
-    <div style="font-family:'Fredoka',sans-serif;font-size:1.35rem;color:var(--neon-cyan);margin-bottom:4px;">📱 Welkom in Kamer <span id="guest-room-code-label"></span>!</div>
-    <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Kies jouw eigen naam en karakter — jij kunt straks <strong>alleen voor jezelf</strong> spelen, dobbelen en stemmen!</p>
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <select id="guest-avatar-select" class="text-input" style="flex:0 0 72px;padding:8px;font-size:1.25rem;text-align:center;">
-        <option value="🦊">🦊</option><option value="🐼">🐼</option><option value="🐸">🐸</option><option value="🐯">🐯</option><option value="🦄">🦄</option><option value="🐙">🐙</option><option value="🐲">🐲</option><option value="🐺">🐺</option><option value="🐨">🐨</option><option value="🐵">🐵</option><option value="🐧">🐧</option><option value="🦉">🦉</option><option value="🦈">🦈</option><option value="🦖">🦖</option><option value="🤖">🤖</option><option value="👻">👻</option><option value="👽">👽</option><option value="🤠">🤠</option><option value="🥷">🥷</option><option value="🐶">🐶</option><option value="🐱">🐱</option><option value="🐰">🐰</option>
-      </select>
-      <input id="guest-name-input" class="text-input" type="text" placeholder="Jouw naam..." maxlength="16" />
-    </div>
-    <button id="guest-join-btn" type="button" class="primary-btn cyan" onclick="confirmGuestPlayerJoin()">Koppel Mij als Speler 🚀</button>
   </div>
 </div>
 
@@ -388,6 +373,6 @@
 
 <div id="toast"></div>
 
-<script src="game.js?v=20261214-2138"></script>
+<script src="game.js?v=20261215-1732"></script>
 </body>
 </html>
