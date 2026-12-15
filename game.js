@@ -8148,49 +8148,6 @@ window.openQrModal = function() {
   }
 };
 
-window.joinRoomByCode = function() {
-  const codeInput = document.getElementById('join-room-code-input');
-  const dbInput = document.getElementById('firebase-db-url-input');
-  const keyInput = document.getElementById('firebase-api-key-input');
-  const roomCode = codeInput ? codeInput.value.trim().toUpperCase() : '';
-  const dbUrl = (dbInput ? dbInput.value.trim().replace(/\/$/, '') : '') ||
-    localStorage.getItem('ayr_firebase_db_url') || '';
-  const apiKey = (keyInput ? keyInput.value.trim() : '') ||
-    localStorage.getItem('ayr_firebase_api_key') || '';
-  if (!/^[A-Z0-9]{4}$/.test(roomCode)) {
-    showToast('⚠️ Vul de vier tekens van de kamercode in.');
-    return;
-  }
-  if (window.roomSession.isHost && window.liveRoom.code === roomCode) {
-    showToast('👑 Dit is jouw eigen kamer. Laat spelers de QR-code scannen of deze code op een andere telefoon invoeren.');
-    return;
-  }
-  if (!/^https:\/\/[^/]+/.test(dbUrl)) {
-    showToast('⚠️ Vul dezelfde Firebase Database URL in als de host.');
-    return;
-  }
-  if (apiKey.length < 20) {
-    showToast('⚠️ Vul dezelfde Firebase Web API-key in als de host.');
-    return;
-  }
-  localStorage.setItem('ayr_firebase_db_url', dbUrl);
-  localStorage.setItem('ayr_firebase_api_key', apiKey);
-  window.liveRoom.code = roomCode;
-  window.roomSession.isHost = false;
-  connectFirebaseDatabase(dbUrl, roomCode, apiKey).then(() => {
-    const modal = document.getElementById('qr-modal');
-    if (modal) {
-      modal.classList.remove('open');
-      modal.style.display = 'none';
-    }
-    showGuestJoinPrompt(roomCode);
-    showToast(`✅ Verbonden met kamer ${roomCode}. Kies nu jouw speler.`);
-  }).catch((err) => {
-    window.liveRoom.code = null;
-    showToast(`⚠️ Deelnemen mislukt: ${firebaseErrorMessage(err)}`);
-  });
-};
-
 function updateQrConnectedPlayersUI() {
   const listEl = document.getElementById('qr-connected-players-list');
   if (!listEl) return;
@@ -8202,62 +8159,6 @@ function updateQrConnectedPlayersUI() {
     .map(g => `<span class="player-chip" style="margin:2px;">${g.avatar} ${g.name}</span>`)
     .join('');
 }
-
-window.confirmGuestPlayerJoin = async function() {
-  const nameInp = document.getElementById('guest-name-input');
-  const avSel = document.getElementById('guest-avatar-select');
-  const joinButton = document.getElementById('guest-join-btn');
-  const name = (nameInp ? nameInp.value.trim() : '') || ('Speler ' + (state.players.length + 1));
-  const avatar = avSel ? avSel.value : '🦊';
-
-  const dbUrl = localStorage.getItem('ayr_firebase_db_url') || '';
-  const apiKey = localStorage.getItem('ayr_firebase_api_key') || '';
-  if (!dbUrl || !apiKey) {
-    showToast('⚠️ Firebase-config ontbreekt. Scan de QR-code of vul de Database URL en Web API-key in.');
-    return;
-  }
-  if (joinButton) {
-    joinButton.disabled = true;
-    joinButton.textContent = 'Verbinden…';
-  }
-  let joined = false;
-  try {
-    await Promise.race([
-      connectFirebaseDatabase(dbUrl, window.liveRoom.code, apiKey),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Firebase verbindt te langzaam. Controleer internetverbinding en probeer opnieuw.')), 12000))
-    ]);
-    if (!window.liveRoom.connected) {
-      showToast('⚠️ Nog geen actieve verbinding. Probeer het zo opnieuw.');
-      return;
-    }
-    joined = await window.liveRoom.send('PLAYER_JOINED', { name, avatar });
-  } catch (err) {
-    showToast(`⚠️ Je bent niet gekoppeld: ${firebaseErrorMessage(err)}`);
-    return;
-  } finally {
-    if (joinButton) {
-      joinButton.disabled = false;
-      joinButton.textContent = 'Koppel Mij als Speler 🚀';
-    }
-  }
-  if (!joined) {
-    showToast('⚠️ Je aanmelding is niet verstuurd. Controleer de verbinding en probeer opnieuw.');
-    return;
-  }
-
-  window.roomSession.isHost = false;
-  window.roomSession.myPlayerName = name;
-  window.roomSession.myAvatar = avatar;
-
-  const modal = document.getElementById('guest-claim-modal');
-  if (modal) modal.classList.remove('open');
-
-  // Lock guest from picking other games on hub
-  applyGuestHubLock();
-  enforceMyTurnOnStage();
-
-  showToast(`✅ Jij speelt als ${avatar} ${name}! Wacht tot de spelleider een game start.`);
-};
 
 function applyGuestHubLock() {
   if (window.roomSession.isHost) return;
@@ -8678,23 +8579,8 @@ window.liveRoom.onMessage((msg) => {
         showToast(`⚠️ Kamer niet bereikbaar: ${firebaseErrorMessage(err)}`);
       });
     }
-
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      setTimeout(() => showGuestJoinPrompt(roomCode), 50);
-    }
-    window.addEventListener('DOMContentLoaded', () => showGuestJoinPrompt(roomCode));
   } catch (e) {}
 })();
-
-function showGuestJoinPrompt(roomCode) {
-  if (typeof enterHub === 'function') enterHub();
-  const label = document.getElementById('guest-room-code-label');
-  if (label) label.textContent = roomCode;
-  const claimModal = document.getElementById('guest-claim-modal');
-  if (claimModal && !window.roomSession.myPlayerName) {
-    claimModal.classList.add('open');
-  }
-}
 
 
 /* =========================================================
@@ -8938,7 +8824,7 @@ window.pressPhoneBuzzer = function() {
 /* =========================================================
    NIEUW KAMERPROTOCOL: één Firebase-session per kamer
    ========================================================= */
-const NEW_ROOM_APP_VERSION = '20261214-2138';
+const NEW_ROOM_APP_VERSION = '20261215-1732';
 window.roomEngine = {
   code: null,
   sessionRef: null,
@@ -8994,7 +8880,15 @@ window.roomEngine = {
     this.pollTimer = setInterval(() => this.poll(), 400);
 
     if (!isHost) {
-      showGuestJoinPrompt(this.code);
+      const name = `Speler ${this.clientId.slice(-6).toUpperCase()}`;
+      const avatar = '🦊';
+      await this.join(name, avatar);
+      window.roomSession.myPlayerName = name;
+      window.roomSession.myAvatar = avatar;
+      if (typeof enterHub === 'function') enterHub();
+      applyGuestHubLock();
+      enforceMyTurnOnStage();
+      showToast(`✅ Automatisch gekoppeld als ${avatar} ${name}!`);
     } else {
       updateFirebaseConnectionStatus(true);
     }
@@ -9148,26 +9042,12 @@ window.joinRoomByCode = function() {
     return;
   }
   roomEngine.connect(code, false).then(() => {
-    showGuestJoinPrompt(code);
+    const modal = document.getElementById('qr-modal');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.style.display = 'none';
+    }
   }).catch((err) => showToast(`⚠️ Deelnemen mislukt: ${firebaseErrorMessage(err)}`));
-};
-
-window.confirmGuestPlayerJoin = async function() {
-  const name = (document.getElementById('guest-name-input')?.value || '').trim() ||
-    ('Speler ' + (state.players.length + 1));
-  const avatar = document.getElementById('guest-avatar-select')?.value || '🦊';
-  try {
-    await roomEngine.join(name, avatar);
-    window.roomSession.isHost = false;
-    window.roomSession.myPlayerName = name;
-    window.roomSession.myAvatar = avatar;
-    document.getElementById('guest-claim-modal')?.classList.remove('open');
-    applyGuestHubLock();
-    enforceMyTurnOnStage();
-    showToast(`✅ Jij speelt als ${avatar} ${name}!`);
-  } catch (err) {
-    showToast(`⚠️ Koppelen mislukt: ${firebaseErrorMessage(err)}`);
-  }
 };
 
 const roomEngineOldStartWrapper = startCurrentGame;
@@ -9197,6 +9077,7 @@ nextTurn = function() {
     if (db) localStorage.setItem('ayr_firebase_db_url', db);
     if (key) localStorage.setItem('ayr_firebase_api_key', key);
     window.roomSession.isHost = false;
+    if (typeof enterHub === 'function') enterHub();
     roomEngine.connect(code, false).catch((err) => {
       showToast(`⚠️ Kamer niet bereikbaar: ${firebaseErrorMessage(err)}`);
     });
