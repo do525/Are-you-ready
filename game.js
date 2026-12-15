@@ -7530,16 +7530,11 @@ window.LIVE_SYNC_CONFIG = {
 };
 
 const DEFAULT_LIVE_DATABASE_URL = window.LIVE_SYNC_CONFIG.databaseURL;
+const DEFAULT_LIVE_API_KEY = window.LIVE_SYNC_CONFIG.apiKey;
 
 try {
-  if (!localStorage.getItem('ayr_firebase_db_url')) {
-    localStorage.setItem('ayr_firebase_db_url', DEFAULT_LIVE_DATABASE_URL);
-  }
-  if (!localStorage.getItem('ayr_firebase_api_key')) {
-    localStorage.setItem('ayr_firebase_api_key', window.LIVE_SYNC_CONFIG.apiKey);
-  }
-  window.LIVE_SYNC_CONFIG.databaseURL = localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL;
-  window.LIVE_SYNC_CONFIG.apiKey = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey;
+  localStorage.setItem('ayr_firebase_db_url', DEFAULT_LIVE_DATABASE_URL);
+  localStorage.setItem('ayr_firebase_api_key', DEFAULT_LIVE_API_KEY);
 } catch (err) {}
 
 window.liveRoom = {
@@ -7710,13 +7705,13 @@ function updateFirebaseConnectionStatus(connected) {
   const statusEl = document.getElementById('qr-connection-status');
   if (!statusEl || !window.roomSession.isHost) return;
   statusEl.textContent = connected
-    ? '✅ Kamer is aangemaakt en verbonden. Spelers kunnen nu deelnemen.'
-    : '⏳ Firebase-verbinding wordt hersteld…';
+    ? '✅ Kamer klaar. Spelers kunnen deelnemen.'
+    : '⏳ Kamerverbinding wordt hersteld…';
 }
 
 function connectFirebaseDatabase(dbUrl, roomCode, apiKey = window.LIVE_SYNC_CONFIG.apiKey || localStorage.getItem('ayr_firebase_api_key') || '') {
   if (!dbUrl || !roomCode) return Promise.reject(new Error('Vul de Firebase Database URL en kamercode in.'));
-  if (!apiKey) return Promise.reject(new Error('Firebase Web API-key ontbreekt. Vul deze in bij Firebase verbinden instellen.'));
+  if (!apiKey) return Promise.reject(new Error('De ingebouwde Firebase Web API-key ontbreekt.'));
   const connectionKey = `${dbUrl}|${roomCode}|${apiKey}`;
   if (window._firebaseRoomConnectionKey === connectionKey && window._firebaseRoomConnectionPromise &&
       (window.liveRoom.connected || window._firebaseRoomConnectionPending)) {
@@ -8824,7 +8819,7 @@ window.pressPhoneBuzzer = function() {
 /* =========================================================
    NIEUW KAMERPROTOCOL: één Firebase-session per kamer
    ========================================================= */
-const NEW_ROOM_APP_VERSION = '20261215-1732';
+const NEW_ROOM_APP_VERSION = '20261215-1755';
 window.roomEngine = {
   code: null,
   sessionRef: null,
@@ -8837,12 +8832,16 @@ window.roomEngine = {
   clientId: 'phone_' + Math.random().toString(36).substring(2, 12),
 
   async connect(code, isHost) {
-    this.dbUrl = (localStorage.getItem('ayr_firebase_db_url') ||
-      window.LIVE_SYNC_CONFIG.databaseURL).replace(/\/$/, '');
-    this.apiKey = localStorage.getItem('ayr_firebase_api_key') ||
-      window.LIVE_SYNC_CONFIG.apiKey;
+    this.dbUrl = window.LIVE_SYNC_CONFIG.databaseURL.replace(/\/$/, '');
+    this.apiKey = window.LIVE_SYNC_CONFIG.apiKey;
     if (!/^https:\/\//.test(this.dbUrl)) throw new Error('Firebase Database URL ontbreekt.');
     if (!this.apiKey) throw new Error('Firebase Web API-key ontbreekt.');
+
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    this.pollTimer = null;
+    this.connected = false;
+    this.lastApply = '';
+    window.liveRoom.connected = false;
 
     const authResponse = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(this.apiKey)}`,
@@ -8864,8 +8863,6 @@ window.roomEngine = {
     this.sessionRef = `${this.dbUrl}/rooms/${encodeURIComponent(this.code)}/session.json?auth=${encodeURIComponent(this.authToken)}`;
     window.roomSession.isHost = isHost;
     window.liveRoom.code = this.code;
-    window.liveRoom.connected = true;
-    this.connected = true;
 
     if (isHost) {
       await this.write({
@@ -8873,9 +8870,13 @@ window.roomEngine = {
         hostId: this.clientId,
         players: {}
       }, 'PUT');
+      await this.publishPlayers();
+    } else {
+      await this.waitForHostSession();
     }
 
-    if (this.pollTimer) clearInterval(this.pollTimer);
+    window.liveRoom.connected = true;
+    this.connected = true;
     await this.poll();
     this.pollTimer = setInterval(() => this.poll(), 400);
 
@@ -8892,6 +8893,21 @@ window.roomEngine = {
     } else {
       updateFirebaseConnectionStatus(true);
     }
+  },
+
+  async waitForHostSession() {
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+      const response = await fetch(this.sessionRef, { cache: 'no-store' });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || `Kamer controleren mislukt (${response.status}).`);
+      }
+      const session = await response.json();
+      if (session && session.hostId && session.createdAt) return;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+    throw new Error('Deze kamer is nog niet klaar. Wacht tot de spelleider verbonden is en probeer opnieuw.');
   },
 
   async write(data, method = 'PATCH') {
@@ -8932,6 +8948,7 @@ window.roomEngine = {
     }).filter((p) => p.name);
 
     if (window.roomSession.isHost) {
+      let rosterChanged = false;
       remotePlayers.forEach((p) => {
         if (!window.roomSession.joinedGuests.some(g =>
           g.name.toLowerCase() === p.name.toLowerCase())) {
@@ -8939,12 +8956,19 @@ window.roomEngine = {
         }
         if (!state.players.some(local => local.name.toLowerCase() === p.name.toLowerCase())) {
           state.players.push(p);
+          rosterChanged = true;
         }
+      });
+      if (rosterChanged) this.publishPlayers().catch((err) => {
+        console.warn('Room player sync failed:', err);
       });
       if (typeof renderPlayerChips === 'function') renderPlayerChips();
       updateQrConnectedPlayersUI();
     } else {
-      if (remotePlayers.length) state.players = remotePlayers;
+      const sharedPlayers = Array.isArray(session.playersSnapshot)
+        ? session.playersSnapshot
+        : remotePlayers;
+      if (sharedPlayers.length) state.players = sharedPlayers;
       if (session.gameId) {
         const changed = state.currentGameId !== session.gameId;
         const turnChanged = state.turnIndex !== (Number(session.turnIndex) || 0);
@@ -8987,6 +9011,7 @@ window.roomEngine = {
 
   async publishGame() {
     if (!window.roomSession.isHost || !this.sessionRef) return;
+    await this.publishPlayers();
     await this.write({
       gameId: state.currentGameId,
       mode: state.mode,
@@ -9002,12 +9027,12 @@ window.roomEngine = {
 
   async publishPlayers() {
     if (!window.roomSession.isHost || !this.sessionRef) return;
-    const updates = {};
-    state.players.forEach((p) => {
-      const id = 'host_' + p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      updates[id] = { name: p.name, avatar: p.avatar || '🦊', score: Number(p.score) || 0 };
-    });
-    await this.sessionRef.child('players').update(updates);
+    const playersSnapshot = state.players.map((player) => ({
+      name: player.name,
+      avatar: player.avatar || '🦊',
+      score: Number(player.score) || 0
+    }));
+    await this.write({ playersSnapshot });
   }
 };
 
@@ -9015,22 +9040,38 @@ window._roomEngineOldStart = startCurrentGame;
 const roomEngineOldNextTurn = nextTurn;
 
 window.openQrModal = function() {
+  if (window.liveRoom.code && !window.roomSession.isHost) {
+    showToast('📱 Je bent speler in deze kamer; alleen de host beheert de kamer.');
+    return;
+  }
+
   const oldModal = document.getElementById('qr-modal');
   if (oldModal) oldModal.classList.add('open');
   const code = window.liveRoom.code || Math.random().toString(36).substring(2, 6).toUpperCase();
   window.liveRoom.code = code;
   window.roomSession.isHost = true;
   const urlEl = document.getElementById('qr-join-url');
+  const statusEl = document.getElementById('qr-connection-status');
   const baseUrl = window.location.href.startsWith('http')
     ? window.location.href.split('#')[0].split('?')[0]
     : 'https://do525.github.io/Are-you-ready/';
-  const db = localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL;
-  const key = localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey;
+  const db = window.LIVE_SYNC_CONFIG.databaseURL;
+  const key = window.LIVE_SYNC_CONFIG.apiKey;
   const joinUrl = `${baseUrl}?v=${NEW_ROOM_APP_VERSION}&r=${code}&db=${encodeURIComponent(db)}&key=${encodeURIComponent(key)}`;
-  if (urlEl) urlEl.textContent = `Kamer ${code} • ${joinUrl}`;
   const canvas = document.getElementById('dynamic-qr-canvas');
-  if (typeof drawRealQrToCanvas === 'function') drawRealQrToCanvas(canvas, joinUrl);
-  roomEngine.connect(code, true).catch((err) => {
+  const qrBox = document.getElementById('real-qr-box');
+  if (qrBox) qrBox.innerHTML = '';
+  if (urlEl) urlEl.textContent = `Kamer ${code}`;
+  if (statusEl) statusEl.textContent = '⏳ Kamer wordt klaargemaakt…';
+
+  Promise.all([
+    connectFirebaseDatabase(db, code, key),
+    roomEngine.connect(code, true)
+  ]).then(() => {
+    if (typeof drawRealQrToCanvas === 'function') drawRealQrToCanvas(canvas, joinUrl);
+    if (statusEl) statusEl.textContent = '✅ Kamer klaar. Scan de QR-code of voer de code in.';
+  }).catch((err) => {
+    if (statusEl) statusEl.textContent = '⚠️ Kamer kon niet worden gestart.';
     showToast(`⚠️ Kamer kon niet starten: ${firebaseErrorMessage(err)}`);
   });
 };
@@ -9041,13 +9082,26 @@ window.joinRoomByCode = function() {
     showToast('⚠️ Vul een geldige vier-cijferige kamercode in.');
     return;
   }
-  roomEngine.connect(code, false).then(() => {
+  window.roomSession.isHost = false;
+  Promise.all([
+    connectFirebaseDatabase(
+      window.LIVE_SYNC_CONFIG.databaseURL,
+      code,
+      window.LIVE_SYNC_CONFIG.apiKey
+    ),
+    roomEngine.connect(code, false)
+  ]).then(() => {
     const modal = document.getElementById('qr-modal');
     if (modal) {
       modal.classList.remove('open');
       modal.style.display = 'none';
     }
-  }).catch((err) => showToast(`⚠️ Deelnemen mislukt: ${firebaseErrorMessage(err)}`));
+  }).catch((err) => {
+    window.liveRoom.code = null;
+    window.liveRoom.connected = false;
+    roomEngine.connected = false;
+    showToast(`⚠️ Deelnemen mislukt: ${firebaseErrorMessage(err)}`);
+  });
 };
 
 const roomEngineOldStartWrapper = startCurrentGame;
@@ -9074,11 +9128,14 @@ nextTurn = function() {
     if (!/^[A-Z0-9]{4}$/.test(code)) return;
     const db = params.get('db');
     const key = params.get('key');
-    if (db) localStorage.setItem('ayr_firebase_db_url', db);
-    if (key) localStorage.setItem('ayr_firebase_api_key', key);
+    if (db) window.LIVE_SYNC_CONFIG.databaseURL = db;
+    if (key) window.LIVE_SYNC_CONFIG.apiKey = key;
     window.roomSession.isHost = false;
     if (typeof enterHub === 'function') enterHub();
     roomEngine.connect(code, false).catch((err) => {
+      window.liveRoom.code = null;
+      window.liveRoom.connected = false;
+      roomEngine.connected = false;
       showToast(`⚠️ Kamer niet bereikbaar: ${firebaseErrorMessage(err)}`);
     });
   } catch (err) {}
