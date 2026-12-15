@@ -295,15 +295,6 @@
       </div>
       <div id="qr-connected-players-list" style="color:#e5e7eb;">Nog geen extra telefoons gekoppeld.</div>
     </div>
-    <details style="text-align:left;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:8px 10px;margin-bottom:12px;font-size:0.75rem;">
-      <summary style="cursor:pointer;font-weight:900;color:#00f5d4;">⚙️ Firebase verbinden instellen</summary>
-      <p style="color:var(--text-muted);margin:6px 0;line-height:1.35;">Deze instellingen zijn alleen nodig als de spelleider een eigen Firebase-project gebruikt. Deelnemers hoeven niets in te vullen; de QR-code of kamercode is genoeg.</p>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <input id="firebase-db-url-input" class="text-input" type="url" placeholder="https://...firebasedatabase.app" style="padding:7px 10px;font-size:0.76rem;" />
-        <input id="firebase-api-key-input" class="text-input" type="text" autocomplete="off" placeholder="Firebase Web API-key (AIza...)" style="padding:7px 10px;font-size:0.76rem;" />
-        <button type="button" class="add-btn" style="font-size:0.78rem;padding:8px 12px;" onclick="saveFirebaseDbUrl()">Opslaan en verbinden</button>
-      </div>
-    </details>
     <button id="close-qr-ok-btn" class="primary-btn cyan" onclick="closeQrModal()">Sluiten</button>
   </div>
 </div>
@@ -373,6 +364,6 @@
 
 <div id="toast"></div>
 
-<script src="game.js?v=20261215-1732"></script>
+<script src="game.js?v=20261215-1755"></script>
 </body>
 </html>
