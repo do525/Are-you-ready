@@ -8550,34 +8550,6 @@ window.liveRoom.onMessage((msg) => {
   }
 });
 
-// When a phone opens the URL via QR scan (?r=CODE&db=...), skip splash & ask them to claim their own player!
-(function initGuestJoinPrompt() {
-  try {
-    const params = new URLSearchParams(window.location.search || '');
-    const roomParam = params.get('r');
-    const dbParam = params.get('db') || localStorage.getItem('ayr_firebase_db_url') || window.LIVE_SYNC_CONFIG.databaseURL || '';
-    const keyParam = params.get('key') || localStorage.getItem('ayr_firebase_api_key') || window.LIVE_SYNC_CONFIG.apiKey || '';
-    if (!roomParam) return;
-    const roomCode = roomParam.trim().toUpperCase();
-    window.liveRoom.code = roomCode;
-    window.roomSession.isHost = false;
-
-    if (dbParam) {
-      localStorage.setItem('ayr_firebase_db_url', dbParam);
-    }
-    if (keyParam) {
-      localStorage.setItem('ayr_firebase_api_key', keyParam);
-      window.LIVE_SYNC_CONFIG.apiKey = keyParam;
-    }
-    if (dbParam && keyParam) {
-      connectFirebaseDatabase(dbParam, roomCode, keyParam).catch((err) => {
-        showToast(`⚠️ Kamer niet bereikbaar: ${firebaseErrorMessage(err)}`);
-      });
-    }
-  } catch (e) {}
-})();
-
-
 /* =========================================================
    NIEUWE QR-ONLY GAMES (ALLEEN IN GEKOPPELDE QR-KAMER)
    ========================================================= */
@@ -8819,7 +8791,7 @@ window.pressPhoneBuzzer = function() {
 /* =========================================================
    NIEUW KAMERPROTOCOL: één Firebase-session per kamer
    ========================================================= */
-const NEW_ROOM_APP_VERSION = '20261215-1755';
+const NEW_ROOM_APP_VERSION = '20261215-1810';
 window.roomEngine = {
   code: null,
   sessionRef: null,
@@ -8986,23 +8958,27 @@ window.roomEngine = {
   async join(name, avatar) {
     if (!this.sessionRef) throw new Error('Niet verbonden met een kamer.');
     await this.write({
-      [`players/${this.clientId}`]: {
-      name: name.trim(),
-      avatar: avatar || '🦊',
-      score: 0,
-      joinedAt: Date.now()
+      players: {
+        [this.clientId]: {
+          name: name.trim(),
+          avatar: avatar || '🦊',
+          score: 0,
+          joinedAt: Date.now()
+        }
       },
       lastJoin: {
-      name: name.trim(),
-      avatar: avatar || '🦊',
-      clientId: this.clientId,
-      joinedAt: Date.now()
+        name: name.trim(),
+        avatar: avatar || '🦊',
+        clientId: this.clientId,
+        joinedAt: Date.now()
       },
-      [`presence/${this.clientId}`]: {
-      name: name.trim(),
-      avatar: avatar || '🦊',
-      online: true,
-      updatedAt: Date.now()
+      presence: {
+        [this.clientId]: {
+          name: name.trim(),
+          avatar: avatar || '🦊',
+          online: true,
+          updatedAt: Date.now()
+        }
       }
     });
     this.connected = true;
@@ -9046,7 +9022,10 @@ window.openQrModal = function() {
   }
 
   const oldModal = document.getElementById('qr-modal');
-  if (oldModal) oldModal.classList.add('open');
+  if (oldModal) {
+    oldModal.style.display = 'flex';
+    oldModal.classList.add('open');
+  }
   const code = window.liveRoom.code || Math.random().toString(36).substring(2, 6).toUpperCase();
   window.liveRoom.code = code;
   window.roomSession.isHost = true;
@@ -9055,9 +9034,7 @@ window.openQrModal = function() {
   const baseUrl = window.location.href.startsWith('http')
     ? window.location.href.split('#')[0].split('?')[0]
     : 'https://do525.github.io/Are-you-ready/';
-  const db = window.LIVE_SYNC_CONFIG.databaseURL;
-  const key = window.LIVE_SYNC_CONFIG.apiKey;
-  const joinUrl = `${baseUrl}?v=${NEW_ROOM_APP_VERSION}&r=${code}&db=${encodeURIComponent(db)}&key=${encodeURIComponent(key)}`;
+  const joinUrl = `${baseUrl}?v=${NEW_ROOM_APP_VERSION}&r=${code}`;
   const canvas = document.getElementById('dynamic-qr-canvas');
   const qrBox = document.getElementById('real-qr-box');
   if (qrBox) qrBox.innerHTML = '';
@@ -9065,7 +9042,11 @@ window.openQrModal = function() {
   if (statusEl) statusEl.textContent = '⏳ Kamer wordt klaargemaakt…';
 
   Promise.all([
-    connectFirebaseDatabase(db, code, key),
+    connectFirebaseDatabase(
+      window.LIVE_SYNC_CONFIG.databaseURL,
+      code,
+      window.LIVE_SYNC_CONFIG.apiKey
+    ),
     roomEngine.connect(code, true)
   ]).then(() => {
     if (typeof drawRealQrToCanvas === 'function') drawRealQrToCanvas(canvas, joinUrl);
@@ -9126,13 +9107,16 @@ nextTurn = function() {
     const params = new URLSearchParams(window.location.search);
     const code = (params.get('r') || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{4}$/.test(code)) return;
-    const db = params.get('db');
-    const key = params.get('key');
-    if (db) window.LIVE_SYNC_CONFIG.databaseURL = db;
-    if (key) window.LIVE_SYNC_CONFIG.apiKey = key;
+    const db = params.get('db') || window.LIVE_SYNC_CONFIG.databaseURL;
+    const key = params.get('key') || window.LIVE_SYNC_CONFIG.apiKey;
+    window.LIVE_SYNC_CONFIG.databaseURL = db;
+    window.LIVE_SYNC_CONFIG.apiKey = key;
     window.roomSession.isHost = false;
     if (typeof enterHub === 'function') enterHub();
-    roomEngine.connect(code, false).catch((err) => {
+    Promise.all([
+      connectFirebaseDatabase(db, code, key),
+      roomEngine.connect(code, false)
+    ]).catch((err) => {
       window.liveRoom.code = null;
       window.liveRoom.connected = false;
       roomEngine.connected = false;
