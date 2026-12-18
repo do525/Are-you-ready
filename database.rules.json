@@ -1,0 +1,69 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        "session": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((data.exists() && auth.uid === data.child('hostUid').val()) || (!data.exists() && auth.uid === newData.child('hostUid').val()))",
+          "players": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.child('uid').val() === auth.uid && newData.child('name').isString()"
+            }
+          },
+          "spectators": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.child('uid').val() === auth.uid && newData.child('name').isString()"
+            }
+          },
+          "actions": {
+            "$uid": {
+              ".write": "auth != null && ((auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()) || (auth.uid === $uid && !data.exists() && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() && root.child('rooms').child($roomCode).child('session').child('turnUid').val() === auth.uid && newData.child('playerId').val() === auth.uid && newData.child('turnNumber').val() === root.child('rooms').child($roomCode).child('session').child('turnNumber').val()))"
+            }
+          },
+          "kahootAnswers": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'kahoot' && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            }
+          },
+          "votes": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && (root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'stemRonde' || root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'wieVanDeTwee') && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() && newData.isString()"
+            }
+          },
+          "buzzWinner": {
+            ".write": "auth != null && auth.uid === newData.val() && !data.exists() && root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'snelleVinger' && root.child('rooms').child($roomCode).child('session').child('buzzGo').val() === true && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists()"
+          }
+        },
+        "kartRace": {".read":"auth != null && (auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val() || root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() || root.child('rooms').child($roomCode).child('session').child('spectators').child(auth.uid).exists())",".write":"auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()","inputs":{"$uid":{".write":"auth != null && auth.uid === $uid && newData.exists() && root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'kartRace' && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() && newData.child('id').val() === root.child('rooms').child($roomCode).child('kartRace').child('snapshot').child('id').val()",".validate":"newData.hasChildren(['id','seq','left','right','gas','brake','boost']) && newData.child('seq').isNumber() && newData.child('left').isBoolean() && newData.child('right').isBoolean() && newData.child('gas').isBoolean() && newData.child('brake').isBoolean() && newData.child('boost').isBoolean()"}}},
+        "privateHands": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()"
+          }
+        },
+        "joins": {
+          "$uid": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "presence": {
+          ".read": "auth != null",
+          "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        },
+        "participants": {
+          ".read": "auth != null",
+          "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        },
+        "lastJoin": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.child('uid').val() === auth.uid"
+        },
+        "state": { ".read": "auth != null", ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()" },
+        "events": { ".read": "auth != null", ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()" }
+      }
+    }
+  }
+}
