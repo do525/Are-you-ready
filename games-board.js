@@ -193,10 +193,10 @@ function initGanzenbord() {
   }
 
   function drawFromVmr() {
-    const cats = Object.keys(VMR_POOL);
+    const cats = Object.keys(VMR_POOL).filter(id => hasUnusedQuestion('gb_vmr_' + id, VMR_POOL[id]));
+    if (!cats.length) return null;
     const cid = cats[Math.floor(Math.random() * cats.length)];
-    const pool = VMR_POOL[cid] || ['Wat is je leukste herinnering?'];
-    return drawUnique('gb_vmr_' + cid, pool) || pool[Math.floor(Math.random() * pool.length)];
+    return drawUnique('gb_vmr_' + cid, VMR_POOL[cid]);
   }
 
   function syncBuddiesArray() {
@@ -449,6 +449,7 @@ function initGanzenbord() {
       textEl.textContent = `${player.avatar} ${player.name} neemt ${nSips} ${nSips === 1 ? 'slok' : 'slokken'}!${returnTwoSpaces ? ' Daarna ga je 2 vakjes terug.' : ''}`;
     } else if (type === 'vmrQuestion') {
       const question = drawFromVmr();
+      if (!question) return endQuestionGame();
       iconEl.textContent = '❓';
       titleEl.textContent = 'VRAAG MAAR RAAK!';
       textEl.textContent = `${player.avatar} ${player.name} trekt een vraagkaart:`;
@@ -472,7 +473,8 @@ function initGanzenbord() {
       titleEl.textContent = 'PROOST!';
       textEl.textContent = 'Iedereen heft zijn glas, zegt PROOST en neemt tegelijk een slok!';
     } else if (type === 'spicy') {
-      const q = drawUnique('vmr_spicy', VMR_POOL.spicy) || 'Wat is je stoutste geheim?';
+      const q = drawUnique('vmr_spicy', VMR_POOL.spicy);
+      if (!q) return endQuestionGame();
       iconEl.textContent = '🌶️';
       titleEl.textContent = 'SPICY VRAAG!';
       textEl.textContent = `${player.avatar} ${player.name} trekt een spicy vraag:`;
@@ -967,7 +969,9 @@ function initTriviant() {
     const catIdx = nd.type === 'center' ? Math.floor(Math.random() * 6) : nd.catIdx;
     const catObj = CATS[catIdx];
     const pool = DATA_POOLS.triviant.filter(q => q.cat === catObj.name);
-    const chosenQ = pool[Math.floor(Math.random() * pool.length)] || DATA_POOLS.triviant[0];
+    const chosenQ = drawUnique('triviant_' + catIdx, pool);
+    if (!chosenQ) return endQuestionGame();
+
 
     activeQ = {
       ...chosenQ,
@@ -1097,7 +1101,10 @@ function initVierkant() {
   let selectedIdx = null;
   let compareFromIdx = null;
   let streakCount = 0;
-  let statusMsg = `Startkaart in het midden is ${cards[coordToIdx['3,3']].val}. Tik op een oplichtende dichte kaart en kies Hoger of Lager t.o.v. de open kaart waar hij aan zit!`;
+  let vkRoll = null;
+  let vkRemaining = 0;
+  let vkResolving = false;
+  let statusMsg = `Startkaart in het midden is ${cards[coordToIdx['3,3']].val}. Gooi eerst de dobbelsteen. Het aantal ogen bepaalt hoeveel kaarten je deze beurt mag proberen. Kies daarna een aansluitende kaart en raad hoger of lager.`;
 
   function getAdjacentIndices(idx) {
     const { r, c } = cards[idx];
@@ -1111,7 +1118,7 @@ function initVierkant() {
   }
 
   function isSelectableClosed(idx) {
-    if (cards[idx].open) return false;
+    if (!vkRoll || !vkRemaining || vkResolving || cards[idx].open) return false;
     return getAdjacentIndices(idx).some(n => cards[n].open);
   }
 
@@ -1162,7 +1169,7 @@ function initVierkant() {
         if (isSel) cls += ' selected';
         if (isRef) cls += ' ref-highlight';
 
-        gridHtml += `<div class="${cls}" onclick="clickVkTile(${idx})">${card.open ? card.val : ''}</div>`;
+        gridHtml += `<div class="${cls}" onclick="event.stopPropagation();clickVkTile(${idx})">${card.open ? card.val : ''}</div>`;
       }
     }
 
@@ -1181,10 +1188,13 @@ function initVierkant() {
         }).join('')}
       </div>
 
-      <div class="vk-board-panel">
+      <div class="vk-board-panel" onclick="window.rollVkDice()">
         <div class="vk-7x7-grid">${gridHtml}</div>
       </div>
 
+      <button type="button" class="primary-btn cyan" onclick="rollVkDice()" ${vkRoll ? 'disabled' : ''}>
+        🎲 ${vkRoll ? 'Gegooid: ' + vkRoll + ' · ' + vkRemaining + ' kaarten over' : 'Gooi de dobbelsteen'}
+      </button>
       <div id="vk-msg-box" style="background:rgba(20,22,36,0.94);border:1.5px solid rgba(255,255,255,0.14);border-radius:16px;padding:10px 14px;font-size:0.84rem;font-weight:800;text-align:center;color:#f8fafc;">
         ${statusMsg}
       </div>
@@ -1205,7 +1215,17 @@ function initVierkant() {
     `;
   }
 
+  window.rollVkDice = () => {
+    if (vkRoll || vkResolving) return;
+    vkRoll = Math.floor(Math.random() * 6) + 1;
+    vkRemaining = vkRoll;
+    statusMsg = '🎲 ' + currentPlayer().name + ' gooide ' + vkRoll + '. Kies een aansluitende kaart.';
+    playTone(620, 'triangle', 0.12);
+    render();
+  };
+
   window.clickVkTile = (idx) => {
+    if (!vkRoll || vkResolving || !cards[idx]) return;
     const card = cards[idx];
     if (card.open) {
       if (selectedIdx !== null) {
@@ -1234,7 +1254,8 @@ function initVierkant() {
   };
 
   window.guessVkTile = (dir) => {
-    if (selectedIdx === null || compareFromIdx === null) return;
+    if (!vkRoll || !vkRemaining || vkResolving || selectedIdx === null || compareFromIdx === null) return;
+    vkRemaining--;
     const target = cards[selectedIdx];
     const refVal = cards[compareFromIdx].val;
     const ok = (dir === 'higher' && target.val > refVal) || (dir === 'lower' && target.val < refVal);
@@ -1248,8 +1269,10 @@ function initVierkant() {
       statusMsg = `✅ Goed! Het was ${target.val}. Ga door of geef de beurt door!`;
       selectedIdx = null;
       compareFromIdx = null;
+      if (!vkRemaining) { window.passVkTurn(); return; }
       render();
     } else {
+      vkResolving = true;
       playExplosionSound();
       const pen = streakCount + 1;
       const curP = currentPlayer();
@@ -1261,7 +1284,10 @@ function initVierkant() {
       }
       window.showBoardAnnouncement?.('❌ Fout', statusMsg.replace(/<[^>]*>/g, ''));
       render();
-      setTimeout(() => {
+      setTrackedTimeout(() => {
+        vkResolving = false;
+        vkRoll = null;
+        vkRemaining = 0;
         cards.forEach((c, i) => {
           if (c.justOpened && i !== coordToIdx['3,3']) {
             c.open = false;
@@ -1280,6 +1306,9 @@ function initVierkant() {
   };
 
   window.passVkTurn = () => {
+    if (vkResolving) return;
+    vkRoll = null;
+    vkRemaining = 0;
     cards.forEach(c => { c.justOpened = false; });
     streakCount = 0;
     selectedIdx = null;
@@ -1293,7 +1322,8 @@ function initVierkant() {
 }
 
 function initMensErgerJeNiet() {
-  const numPlayers = Math.min(4, Math.max(2, state.players.length));
+  const numPlayers = Math.min(4, state.players.length);
+  if (!numPlayers) return;
   const COLORS = [
     { name: 'Rood', hex: '#ef4444', startIdx: 0, entryCoord: [4, 0], homeCoords: [[5,1],[5,2],[5,3],[5,4]], yardCoords: [[0,0],[0,1],[1,0],[1,1]] },
     { name: 'Blauw', hex: '#38bdf8', startIdx: 10, entryCoord: [0, 6], homeCoords: [[1,5],[2,5],[3,5],[4,5]], yardCoords: [[0,9],[0,10],[1,9],[1,10]] },
@@ -1443,6 +1473,9 @@ function initMensErgerJeNiet() {
   };
 
   function render() {
+    const previousTurn = state.turnIndex;
+    state.turnIndex = turn;
+    if (previousTurn !== turn && window.roomEngine?.connected && window.roomSession?.isHost) window.roomEngine.publishTurn().catch(() => {});
     const cur = mPlayers[turn];
     const validPawns = waitingForPawnChoice ? getValidPawnIndices(turn, lastDice) : [];
 
@@ -1578,13 +1611,14 @@ function trackGameWebGL(renderer, scene, canvas, onLost) {
   };
 }
 
-function initKrokodil() {
+function initKrokodil(roomMirror = false) {
   clearActiveTimers();
   releaseGameWebGL();
   const totalTeeth = 10;
   let teethLeft = totalTeeth;
   let badTooth = Math.floor(Math.random() * totalTeeth);
   let snapped = false;
+  const fishRound = String(Date.now()) + Math.random().toString(36).slice(2);
   let isDragging = false;
   let dragMoved = false;
   let dragStartX = 0;
@@ -1640,27 +1674,85 @@ function initKrokodil() {
 
   const wrap = document.getElementById('croc-stage');
   const canvas = document.getElementById('croc-canvas');
+  const teeth = [];
+  const touchTeeth = Array.from({ length: totalTeeth }, (_, index) => ({ userData: { index, pressed: false, targetY: 0 } }));
+  const touchGrid = document.createElement('div');
+  touchGrid.className = 'fish-touch-teeth fish-live-teeth';
+  touchGrid.setAttribute('aria-label', 'Kies een tand');
+  for (let i = 0; i < totalTeeth; i++) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = '🦷';
+    button.dataset.fishTooth = String(i);
+    button.setAttribute('aria-label', 'Tand ' + (i + 1));
+    button.onclick = () => window.pressFishTooth?.(i);
+    touchGrid.appendChild(button);
+  }
+  window.pressFishTooth = i => {
+    if (!Number.isInteger(i) || i < 0 || i >= totalTeeth || snapped || touchTeeth[i].userData.pressed) return;
+    if (roomMirror) {
+      const room = window.roomEngine;
+      if (!room?.connected || document.getElementById('game-stage')?.dataset.turnLocked === 'true') return;
+      room.submitAction({ type: 'fish', index: i }).catch(() => showToast('Zet doorsturen is niet gelukt. Probeer opnieuw.'));
+      return;
+    }
+    pressFishTooth(touchTeeth[i]);
+  };
+  function publishFishState() {
+    const room = window.roomEngine;
+    if (roomMirror || !room?.connected || !window.roomSession?.isHost) return;
+    const loser = snapped ? currentPlayer() : null;
+    const data = { round: fishRound, epoch: room.gameEpoch, pressed: touchTeeth.filter(t => t.userData.pressed).map(t => t.userData.index), snapped,
+      loser: loser ? { name: loser.name, avatar: loser.avatar } : null };
+    room.writeSessionChild('fishState', data).catch(() => {});
+  }
+  if (roomMirror) {
+    window.applyRoomFishState = data => {
+      if (!data || !Array.isArray(data.pressed)) return;
+      touchTeeth.forEach(t => {
+        const i = t.userData.index, pressed = data.pressed.includes(i);
+        t.userData.pressed = pressed;
+        const button = touchGrid.querySelector('[data-fish-tooth="' + i + '"]');
+        if (button) button.disabled = pressed || Boolean(data.snapped);
+        if (teeth[i]) { teeth[i].userData.pressed = pressed; teeth[i].userData.targetY = pressed ? 0.14 : 0.34; }
+      });
+      teethLeft = totalTeeth - data.pressed.length;
+      snapped = Boolean(data.snapped);
+      updateHeader(snapped ? '💥 HAP! ' + (data.loser?.name || 'Speler') + ' heeft verloren.' : 'Kies een vrije tand als je aan de beurt bent.');
+      if (snapped && !document.getElementById('croc-loser-banner')) {
+        const banner = document.createElement('div');
+        banner.id = 'croc-loser-banner';
+        banner.style.cssText = 'position:fixed;inset:18px;z-index:70;background:rgba(15,17,30,.97);border:2px solid #ff2a85;border-radius:26px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;';
+        const title = document.createElement('strong');
+        title.style.cssText = 'font-size:2rem;color:#fee440';
+        title.textContent = '🐠💥 ' + (data.loser?.avatar || '') + ' ' + (data.loser?.name || 'Speler') + ' heeft verloren!';
+        const hint = document.createElement('div');
+        hint.textContent = 'Wacht op de nieuwe ronde van de spelleider.';
+        banner.append(title, hint);
+        document.getElementById('game-stage')?.appendChild(banner);
+      }
+    };
+  } else {
+    publishFishState();
+  }
   function mountFishFallback() {
     canvas.style.display = 'none';
     const panel = document.createElement('div');
     panel.className = 'fish-touch-fallback';
-    panel.innerHTML = '<div class="fish-touch-icon">🐠</div><div class="fish-touch-teeth"></div><small>Tik op een tand</small>';
-    const grid = panel.querySelector('.fish-touch-teeth');
-    for (let i = 0; i < totalTeeth; i++) {
-      const button = document.createElement('button');
-      button.type = 'button'; button.textContent = '🦷';
-      button.setAttribute('aria-label', 'Tand ' + (i + 1));
-      const tooth = { userData: { index: i, pressed: false, targetY: 0 } };
-      button.onclick = () => { if (!snapped) { pressFishTooth(tooth); button.disabled = true; } };
-      grid.appendChild(button);
-    }
+    if (wrap.querySelector('.fish-touch-fallback')) return;
+    panel.innerHTML = '<div class="fish-touch-icon">🐠</div><small>3D is niet beschikbaar. Tik op een tand.</small>';
+    panel.appendChild(touchGrid);
     wrap.appendChild(panel);
   }
 
   function pressFishTooth(tooth) {
       if (!tooth || tooth.userData.pressed) return;
+      if (snapped) return;
       tooth.userData.pressed = true;
       tooth.userData.targetY = 0.14;
+      const index = tooth.userData.index;
+      const button = touchGrid.querySelector('[data-fish-tooth="' + index + '"]');
+      if (button) button.disabled = true;
+      if (teeth[index]) { teeth[index].userData.pressed = true; teeth[index].userData.targetY = 0.14; }
       teethLeft--;
 
       if (tooth.userData.index === badTooth) {
@@ -1685,12 +1777,14 @@ function initKrokodil() {
           `;
           document.getElementById('game-stage')?.appendChild(banner);
         }
+        publishFishState();
         if (window.roomEngine?.connected && window.roomSession?.isHost) window.roomEngine.publishTurn().catch(() => {});
       } else {
         playTone(740, 'triangle', 0.11);
         nextTurn();
         const nxt = currentPlayer();
         updateHeader(`✅ Veilige tand! Nu is ${nxt.avatar} <strong>${nxt.name}</strong> aan de beurt.`);
+        publishFishState();
       }
   }
 
@@ -1947,7 +2041,6 @@ function initKrokodil() {
   });
 
   // 4. 10 AFGERONDE WITTE TANDEN IN DE OPEN VISSENBEK
-  const teeth = [];
   for (let i = 0; i < totalTeeth; i++) {
     const t = i / (totalTeeth - 1);
     const angle = -1.27 + t * 2.54;
@@ -2005,7 +2098,7 @@ function initKrokodil() {
     if (hits.length > 0) {
       const hitObj = hits[0].object;
       const tooth = hitObj.userData.parentTooth || hitObj.parent;
-      pressFishTooth(tooth);
+      window.pressFishTooth(tooth.userData.index);
     }
   });
 
@@ -2873,3 +2966,12 @@ function renderFruitNinja() {
   loop();
 }
 
+
+window.mountRoomFish = function(data) {
+  if (!data || !data.round || Number(data.epoch) !== Number(window.roomEngine?.gameEpoch)) return;
+  if (window._roomFishRound !== data.round || !document.getElementById('croc-canvas')) {
+    initKrokodil(true);
+    window._roomFishRound = data.round;
+  }
+  window.applyRoomFishState?.(data);
+};
