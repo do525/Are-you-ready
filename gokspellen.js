@@ -1,31 +1,34 @@
-// De bestaande spel-ID blijft behouden voor gedeelde kamers.
+const GOK_PAARDEN = [
+  {suit:'S', sym:'♠', name:'Schoppen', color:'#67e8f9'},
+  {suit:'C', sym:'♣', name:'Klaveren', color:'#86efac'},
+  {suit:'H', sym:'♥', name:'Harten', color:'#fda4af'},
+  {suit:'D', sym:'♦', name:'Ruiten', color:'#fde047'}
+];
+
+const GOKSPELLEN = {
+  paardenrace: {id:'race', icon:'🏇', title:'Paardenrace', color:'#5de5bd', sub:'Kies je aas', rule:'Elke kaart zet de bijbehorende aas één stap vooruit. Wie haalt als eerste de finish?', options:GOK_PAARDEN.map(h => 'A'+h.sym+' '+h.name)},
+  roulette: {id:'wheel', icon:'🎡', title:'Roulette', color:'#ff809d', sub:'Rood of zwart', rule:'Op welke kleur stopt de kogel? Bij groen (0) speelt iedereen gelijk.', options:['🔴 Rood','⚫ Zwart']},
+  eenentwintig: {id:'twenty', icon:'🃏', title:'Eenentwintig', color:'#a8a2ff', sub:'Versla de bank', rule:'Kom dichter bij 21 dan de bank. Boven 21 verlies je. Een aas telt als 1 of 11, plaatjes als 10. De bank past vanaf 17.'},
+  fruitautomaat: {id:'slots', icon:'🎰', title:'Fruitautomaat', color:'#ffba64', sub:'Drie rollen', rule:'Kies één fruitsoort. Staat die op minstens één van de drie rollen? Dan win je.', options:['🍒', '🍋', '🍇', '🍉', '🍊']},
+  zeven: {id:'dice', icon:'🎲', title:'Zeven', color:'#75ccff', sub:'Gooi twee stenen', rule:'Voorspel of de som van twee dobbelstenen onder of boven 7 ligt. Precies 7 is gelijkspel.', options:['Onder 7','Boven 7']},
+  balletjeBalletje: {id:'cups', icon:'🥤', title:'Balletje-balletje', color:'#fda1dc', sub:'Drie bekers', rule:'Onder welke beker ligt het gouden balletje?', options:['Links','Midden','Rechts']},
+  kaartduel: {id:'duel', icon:'⚔️', title:'Kaartduel', color:'#ffd763', sub:'Hoogste kaart wint', rule:'Welke kant trekt de hoogste kaart? Aas is hoog. Bij dezelfde waarde is het gelijkspel.', options:['Links','Rechts']},
+  lotto: {id:'lotto', icon:'🔮', title:'Lotto', color:'#7deaea', sub:'Vier geluksballen', rule:'Kies een getal van 1 tot 12. Je wint als het bij de vier getrokken ballen zit.', options:Array.from({length:12}, (_, i) => i + 1)},
+  plinko: {id:'plinko', icon:'🟣', title:'Plinko', color:'#c7a6ff', sub:'Laat de bal vallen', rule:'In welke kleur landt de bal?', options:['🟡 Geel','🔵 Blauw','🟣 Paars']}
+};
+
 function initGokspellen() {
-  const stage = document.getElementById('game-stage');
-  const horses = [
-    {suit:'S', sym:'♠', name:'Schoppen', color:'#67e8f9'},
-    {suit:'C', sym:'♣', name:'Klaveren', color:'#86efac'},
-    {suit:'H', sym:'♥', name:'Harten', color:'#fda4af'},
-    {suit:'D', sym:'♦', name:'Ruiten', color:'#fde047'}
-  ];
+  const gameId = state.currentGameId;
+  const game = GOKSPELLEN[gameId];
+  const stage = document.getElementById("game-stage");
+  const horses = GOK_PAARDEN;
   const finish = 7;
-  const fruit = ['🍒', '🍋', '🍇', '🍉', '🍊'];
-  const numbers = Array.from({length:12}, (_, i) => i + 1);
   const wheel = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-  const games = [
-    {id:'race', icon:'🏇', title:'Paardenrace', color:'#5de5bd', sub:'Kies je aas', rule:'Elke kaart zet de bijbehorende aas één stap vooruit. Wie haalt als eerste de finish?', options:horses.map(h => 'A'+h.sym+' '+h.name)},
-    {id:'wheel', icon:'🎡', title:'Roulette', color:'#ff809d', sub:'Rood of zwart', rule:'Op welke kleur stopt de kogel? Bij groen (0) speelt iedereen gelijk.', options:['🔴 Rood','⚫ Zwart']},
-    {id:'twenty', icon:'🃏', title:'Eenentwintig', color:'#a8a2ff', sub:'Versla de bank', rule:'Kom dichter bij 21 dan de bank. Boven 21 verlies je. Een aas telt als 1 of 11, plaatjes als 10. De bank past vanaf 17.'},
-    {id:'slots', icon:'🎰', title:'Fruitautomaat', color:'#ffba64', sub:'Drie rollen', rule:'Kies één fruitsoort. Staat die op minstens één van de drie rollen? Dan win je.', options:fruit},
-    {id:'dice', icon:'🎲', title:'Zeven', color:'#75ccff', sub:'Gooi twee stenen', rule:'Voorspel of de som van twee dobbelstenen onder of boven 7 ligt. Precies 7 is gelijkspel.', options:['Onder 7','Boven 7']},
-    {id:'cups', icon:'🥤', title:'Balletje-balletje', color:'#fda1dc', sub:'Drie bekers', rule:'Onder welke beker ligt het gouden balletje?', options:['Links','Midden','Rechts']},
-    {id:'duel', icon:'⚔️', title:'Kaartduel', color:'#ffd763', sub:'Hoogste kaart wint', rule:'Welke kant trekt de hoogste kaart? Aas is hoog. Bij dezelfde waarde is het gelijkspel.', options:['Links','Rechts']},
-    {id:'lotto', icon:'🔮', title:'Lotto', color:'#7deaea', sub:'Vier geluksballen', rule:'Kies een getal van 1 tot 12. Je wint als het bij de vier getrokken ballen zit.', options:numbers}
-  ];
   const rand = n => Math.floor(Math.random() * n);
   const safe = name => String(name).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const hostOnly = 'data-room-host-only="true"';
   let points = state.mode !== 'drank';
-  let game, phase, bets, choice, stake, deck, positions, card, bank, hand, result;
+  let phase, bets, choice, stake, deck, positions, card, bank, hand, result;
   const amount = n => n + ' ' + (points ? (n === 1 ? 'punt' : 'punten') : (n === 1 ? 'slok' : 'slokken'));
   const connected = () => window.roomEngine?.connected;
   const publish = () => {
@@ -34,28 +37,12 @@ function initGokspellen() {
 
   function show(content) {
     const previous = stage.querySelector('[data-gok-phase]')?.dataset.gokPhase;
-    stage.innerHTML = `<section class="gok" data-gok-phase="${phase}" style="--accent:${game?.color || '#00f5d4'}">${content}</section>`;
+    stage.innerHTML = `<section class="gok" data-gok-phase="${phase}" style="--accent:${game.color}">${content}</section>`;
     if (previous !== phase) stage.scrollTop = 0;
     if (connected()) enforceMyTurnOnStage();
   }
 
-  function menu() {
-    phase = 'menu';
-    game = null;
-    show(`<div class="gok-mode" ${hostOnly}>
-        <button aria-pressed="${points}" onclick="gokActie('points')">🏆 Punten</button>
-        <button aria-pressed="${!points}" onclick="gokActie('sips')">🥤 Slokken</button>
-      </div>
-      <p class="gok-hint">${points ? 'Je wint of verliest je inzet. Je score kan onder nul komen.' : 'Wie wint mag de inzet uitdelen. De puntenstand blijft gelijk.'}</p>
-      <h2>Kies je spel</h2>
-      <div class="gok-grid" ${hostOnly}>${games.map((g,i) => `
-        <button style="--accent:${g.color}" onclick="gokActie('start',${i})">
-          <span aria-hidden="true">${g.icon}</span><strong>${g.title}</strong><small>${g.sub}</small>
-        </button>`).join('')}</div>`);
-  }
-
-  function start(g) {
-    game = g;
+  function start() {
     phase = 'bets';
     bets = [];
     state.turnIndex = 0;
@@ -67,7 +54,6 @@ function initGokspellen() {
     if (['race','duel','twenty'].includes(game.id)) deck = createDeck52();
     if (game.id === 'twenty') bank = [deck.pop(), deck.pop()];
     render();
-    publish();
   }
 
   function total(cards) {
@@ -116,13 +102,13 @@ function initGokspellen() {
     } else {
       result = drawResult();
       render();
-      later(finishRound, game.id === 'wheel' ? 2200 : 1550);
+      later(finishRound, game.id === 'plinko' ? 3000 : game.id === 'wheel' ? 2200 : 1550);
     }
   }
 
   function later(fn, ms) {
     setTrackedTimeout(() => {
-      if (state.currentGameId === 'paardenrace' && window.gokActie === act && phase === 'reveal') fn();
+      if (state.currentGameId === gameId && window.gokActie === act && phase === 'reveal') fn();
     }, ms);
   }
 
@@ -142,6 +128,11 @@ function initGokspellen() {
 
   function drawResult() {
     switch (game.id) {
+      case 'plinko': {
+        const moves = Array.from({length:8},()=>rand(2));
+        const slot = moves.reduce((x,v)=>x+v,0), color=slot%3;
+        return {moves,slot,label:game.options[color]+' wint!',wins:b=>b.choice===color};
+      }
       case 'wheel': {
         const index = rand(wheel.length);
         const red = index % 2 === 1;
@@ -154,15 +145,15 @@ function initGokspellen() {
           tie:sum === 7, wins:b => b.choice === (sum < 7 ? 0 : 1)};
       }
       case 'slots': {
-        const reels = Array.from({length:3}, () => rand(fruit.length));
-        return {reels, label:'Winnend fruit · ' + [...new Set(reels)].map(i => fruit[i]).join(' '), wins:b => reels.includes(b.choice)};
+        const reels = Array.from({length:3}, () => rand(game.options.length));
+        return {reels, label:'Winnend fruit · ' + [...new Set(reels)].map(i => game.options[i]).join(' '), wins:b => reels.includes(b.choice)};
       }
       case 'cups': {
         const cup = rand(3);
         return {cup, label:'Beker ' + (cup+1) + ' · ' + game.options[cup], wins:b => b.choice === cup};
       }
       case 'lotto': {
-        const pool = [...numbers];
+        const pool = [...game.options];
         const balls = Array.from({length:4}, () => pool.splice(rand(pool.length),1)[0]);
         return {balls, label:'De vier geluksballen', wins:b => balls.includes(b.choice+1)};
       }
@@ -205,10 +196,27 @@ function initGokspellen() {
     return `<div class="gok-cards">${cards.map(renderPlayingCardHtml).join('')}</div>`;
   }
 
+  function plinkoBoard() {
+    const colors=['#ffdb54','#53bfff','#c784ff'];
+    let pins='',slots='',path='M180 11 L180 30',x=180;
+    for(let i=0;i<8;i++){
+      const y=40+i*28;
+      for(let j=0;j<=i;j++)pins+='<circle cx="'+(180-i*18+j*36)+'" cy="'+y+'" r="4" fill="#e1edff"/>';
+      if(result){
+        const step=result.moves[i]?18:-18;
+        path+=' q'+step/2+' -11 '+step+' 28';x+=step;
+      }
+    }
+    for(let i=0;i<9;i++)slots+='<rect x="'+(20+36*i)+'" y="255" width="32" height="27" rx="7" fill="'+colors[i%3]+'" opacity="'+(!result||phase==='reveal'||i===result.slot?1:.4)+'"/>';
+    const animation=phase==='reveal'?'<animateMotion dur="2.7s" fill="freeze" path="'+path+' L'+x+' 267"/>':'';
+    return '<svg class="fp-plinko" viewBox="0 0 360 292" aria-label="Plinkobord">'+pins+slots+'<circle cx="'+(animation?0:result?x:180)+'" cy="'+(animation?0:result?267:11)+'" r="8" fill="white" stroke="#432379" stroke-width="2">'+animation+'</circle></svg>';
+  }
+
   function board() {
     const done = phase === 'done';
     switch (game.id) {
       case 'race': return raceBoard();
+      case 'plinko': return plinkoBoard();
       case 'twenty': return `<div class="gok-hand">Bank${cardsRow(done ? bank : [bank[0],null])}</div>
         ${phase === 'hand' ? `<div class="gok-hand">Jouw hand · ${total(hand)}${cardsRow(hand)}</div>` : ''}`;
       case 'duel': return cardsRow(done ? result.cards : [null,null]);
@@ -218,7 +226,7 @@ function initGokspellen() {
           ${wheel.map((n,i) => `<b style="transform:rotate(${angle*i}deg)">${n}</b>`).join('')}</div><i></i></div>`;
       }
       case 'slots': return `<div class="gok-reels">${(result?.reels || [0,1,2]).map((v,i) =>
-        `<span><b style="--i:${i}">${fruit[v]}</b></span>`).join('')}</div>`;
+        `<span><b style="--i:${i}">${game.options[v]}</b></span>`).join('')}</div>`;
       case 'dice': return `<div class="gok-dice">${(result?.dice || [5,2]).map(d => `<b aria-label="${d}">${String.fromCodePoint(0x267f+d)}</b>`).join('')}</div>`;
       case 'cups': return `<div class="gok-cups">${[0,1,2].map(i =>
         `<div class="${result?.cup === i ? 'gok-found' : ''}"><b>${i+1}</b></div>`).join('')}</div>`;
@@ -253,29 +261,24 @@ function initGokspellen() {
 
   function render() {
     const playing = phase === 'bets' || phase === 'hand';
-    show(`<header>
-        <h2>${game.icon} ${game.title}</h2><strong>${points ? '🏆 Punten' : '🥤 Slokken'}</strong>
-      </header>
+    const units = points ? '🏆 Punten' : '🥤 Slokken';
+    const switchMode = phase === 'bets' && !bets.length;
+    show(`${switchMode ? `<header class="gok-mode">
+        <button ${hostOnly} aria-pressed="${points}" onclick="gokActie('points')">🏆 Punten</button>
+        <button ${hostOnly} aria-pressed="${!points}" onclick="gokActie('sips')">🥤 Slokken</button>
+      </header>` : `<header><strong>${units}</strong></header>`}
       ${playing ? `<p class="gok-hint">${game.rule}</p>` : ''}
       <div class="gok-board">${board()}</div>
       ${playing ? betControls() : `<h2 role="status">${phase === 'done' ? result.label : game.id === 'race' ? 'De race loopt…' : 'De uitslag komt eraan…'}</h2>`}
       ${bets.length ? `<div class="gok-bets">${bets.map(betRow).join('')}</div>` : ''}
-      ${phase === 'done' ? `<button class="primary-btn cyan" ${hostOnly} onclick="gokActie('again')">Nog een ronde</button>` : ''}
-      ${phase !== 'reveal' ? `<button class="gok-back" ${hostOnly} onclick="gokActie('menu')">← Alle gokspellen</button>` : ''}`);
+      ${phase === 'done' ? `<button class="primary-btn cyan" ${hostOnly} onclick="gokActie('again')">Nog een ronde</button>` : ''}`);
   }
 
   function act(action, n) {
-    if (state.currentGameId !== 'paardenrace' || (connected() && !window.roomSession.isHost)) return;
+    if (state.currentGameId !== gameId || (connected() && !window.roomSession.isHost)) return;
     if (phase === 'reveal') return;
-    if (action === 'menu') return menu();
-    if (phase === 'menu') {
-      if (action === 'start' && games[n]) return start(games[n]);
-      if (action === 'points' || action === 'sips') {
-        points = action === 'points';
-        menu();
-      }
-    } else if (phase === 'done') {
-      if (action === 'again') start(game);
+    if (phase === 'done') {
+      if (action === 'again') { start(); publish(); }
     } else if (phase === 'hand') {
       if (action === 'stand') return record();
       if (action === 'hit') {
@@ -284,6 +287,7 @@ function initGokspellen() {
         render();
       }
     } else {
+      if ((action === 'points' || action === 'sips') && !bets.length) points = action === 'points';
       if (action === 'confirm') return confirm();
       if (action === 'pick' && game.options?.[n] !== undefined) choice = n;
       if (action === 'stake' && Number.isInteger(n) && n >= 1 && n <= 5) stake = n;
@@ -291,5 +295,5 @@ function initGokspellen() {
     }
   }
   window.gokActie = act;
-  menu();
+  start();
 }

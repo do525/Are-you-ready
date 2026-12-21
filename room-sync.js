@@ -648,7 +648,7 @@ window.roomEngine = {
           }
         }
         session.privateGameData = isActive ? (this.lastPromptData || null) : null;
-      } else if (!window.roomSession.isHost && ((session.gameData && PRIVATE_ROOM_GAME_IDS.includes(session.gameId)) || ['pesten', 'rumikub', 'wieBenIk', 'weerwolven'].includes(session.gameId))) {
+      } else if (!window.roomSession.isHost && (!window.Festival?.has(session.gameId) || session.turnUid===this.authUid) && ((session.gameData && PRIVATE_ROOM_GAME_IDS.includes(session.gameId)) || ['pesten', 'rumikub', 'wieBenIk', 'weerwolven'].includes(session.gameId))) {
         const privateKey = [session.gameId, session.gameEpoch, session.privateHandsVersion].join(':');
         if (this.privateCacheKey !== privateKey || !this.privateCache) {
           this.privateCache = await this.readPrivate().catch(() => null);
@@ -657,7 +657,8 @@ window.roomEngine = {
         session.privateGameData = this.privateCache;
       }
       this.apply(session);
-      if (!window.roomSession.isHost && ['impostor','presidential'].includes(session.gameId) && session.players?.[this.authUid] && !session.privateGameData) {
+      if (!window.roomSession.isHost && (['impostor','presidential'].includes(session.gameId) || window.Festival?.has(session.gameId) && session.turnUid===this.authUid) && session.players?.[this.authUid] && (!session.privateGameData || window.Festival?.has(session.gameId) && session.privateGameData.version!==session.privateHandsVersion)) {
+        this.privateCacheKey=null;
         this.lastApplyParts=[];clearTimeout(this.privateRetryTimer);
         this.privateRetryTimer=setTimeout(()=>{if(this.connected)this.poll();},1500);
       }
@@ -733,6 +734,7 @@ window.roomEngine = {
       const remoteSpectators = Object.entries(session.spectators || {}).map(([uid,s]) => ({ uid, name:s.name, avatar:s.avatar || '👀' })).filter(s=>s.name && s.uid!==this.authUid);
       window.roomSession.joinedSpectators = remoteSpectators;
       if (rosterChanged) {
+        window.Festival?.rosterChanged();
         this.publishPlayers().catch(() => {});
         if (typeof renderPlayerChips === 'function') renderPlayerChips();
       }
@@ -1725,14 +1727,14 @@ function enforceMyTurnOnStage() {
   const activeMatchesDevice = activeP?.uid
     ? activeP.uid === window.roomEngine?.authUid
     : Boolean(activeP && playerName && activeP.name.toLowerCase() === playerName.toLowerCase());
-  const gokPhase = state.currentGameId === 'paardenrace' && stage.querySelector('[data-gok-phase]')?.dataset.gokPhase;
-  if (['menu', 'reveal', 'done'].includes(gokPhase)) {
+  const gokPhase = GOKSPELLEN[state.currentGameId] && stage.querySelector('[data-gok-phase]')?.dataset.gokPhase;
+  if (['reveal', 'done'].includes(gokPhase)) {
     stage.dataset.turnLocked = String(!isHost);
     if (!isHost && gokPhase !== 'reveal') {
       const banner = document.createElement('div');
       banner.id = 'my-turn-lock-banner';
       banner.className = 'turn-lock-banner';
-      banner.textContent = gokPhase === 'menu' ? 'De spelleider kiest het spel.' : 'De spelleider kiest de volgende ronde.';
+      banner.textContent = 'De spelleider kiest de volgende ronde.';
       stage.prepend(banner);
     }
     return;

@@ -156,6 +156,7 @@ function setTrackedTimeout(callback, delay) {
 }
 
 function showScreen(id) {
+  if(id!=='game-screen' && window.Festival?.active()) Festival.leave();
   if (typeof releaseGameWebGL === 'function') releaseGameWebGL();
   if (id !== 'game-screen' && state.currentGameId === 'kartRace' && document.getElementById('game-screen')?.classList.contains('active')) {
     window.stopKartRace?.();
@@ -175,8 +176,8 @@ function showScreen(id) {
 
 window.enterHub = function() {
   playTone(620, 'triangle', 0.14);
+  if(document.getElementById('splash-screen').classList.contains('active') && document.querySelector('.library .lib-grid')) buildGameLibrary();
   showScreen('hub-screen');
-  requestAnimationFrame(() => window.scrollCarouselToPimpampet(true));
 };
 
 window.toggleSoundMute = function(btnEl) {
@@ -191,7 +192,7 @@ window.syncGlobalModeButtons = function() {
   const hubBtn = document.getElementById('global-mode-toggle-btn');
   const gameBtn = document.getElementById('game-mode-toggle-btn');
   if (hubBtn) {
-    hubBtn.textContent = isDrank ? '🍻 Drank Modus' : '🏆 Normale Modus';
+    hubBtn.textContent = isDrank ? '🥤 Slokken' : '🏆 Punten';
     hubBtn.style.borderColor = isDrank ? 'var(--neon-pink)' : 'var(--neon-cyan)';
     hubBtn.style.color = isDrank ? '#ff85b8' : 'var(--neon-cyan)';
   }
@@ -205,6 +206,7 @@ window.syncGlobalModeButtons = function() {
 };
 
 window.toggleGlobalGameMode = function() {
+  if(window.roomEngine?.connected&&!window.roomSession.isHost)return showToast('De spelleider kiest de spelmodus.');
   state.mode = (state.mode === 'drank') ? 'punten' : 'drank';
   window.syncGlobalModeButtons();
   showToast(state.mode === 'drank' ? '🍻 Drank Game Modus actief!' : '🏆 Normale Game Modus actief!');
@@ -232,62 +234,8 @@ window.closeAllGamesOverview = function() {
   document.getElementById('all-games-modal-panel')?.classList.remove('open');
 };
 
-window.scrollCarouselToPimpampet = function(instant = true) {
-  const track = document.getElementById('carousel-track');
-  if (!track || track.children.length < 2) return;
-  track.scrollTo({left:track.children[1].offsetLeft - track.children[0].offsetLeft,behavior:instant?'instant':'smooth'});
-};
-
 function renderCarousel() {
-  const track = document.getElementById('carousel-track');
-  const dots = document.getElementById('carousel-dots');
-  if (!track) return;
-
-  const overviewCard = `
-    <div class="game-card" style="border-color:#a78bfa55;--card-accent:#a78bfa2b;" onclick="openAllGamesOverview()">
-      <div class="game-card-top">
-        <span class="card-badge" style="background:rgba(167,139,250,0.18);color:#c4b5fd;">OVERZICHT • ${GAMES.length} GAMES</span>
-        <button class="rules-btn" type="button" onclick="event.stopPropagation();openAllGamesOverview()">☰</button>
-      </div>
-      <div class="card-art"><div style="font-size:5rem;">🎮</div></div>
-      <div class="card-footer">
-        <div class="card-title">Alle Games</div>
-        <div class="card-desc">Bekijk alle games in één overzicht!</div>
-        <button class="play-card-btn" type="button" style="background:#a78bfa;">BEKIJK ALLE GAMES</button>
-      </div>
-    </div>`;
-
-  const cards = GAMES.map((g, idx) => `
-    <div class="game-card" style="border-color:${g.color}55;--card-accent:${g.color}2b;" onclick="openSetup('${g.id}')">
-      <div class="game-card-top">
-        <span class="card-badge" style="background:${g.color}22;color:${g.color};">${idx + 1}/${GAMES.length} • ${g.badge}</span>
-        <button class="rules-btn" type="button" onclick="event.stopPropagation();openRules('${g.id}')">?</button>
-      </div>
-      <div class="card-art">${GAME_ART[g.id] || ''}</div>
-      <div class="card-footer">
-        <div class="card-title">${g.title}</div>
-        <div class="card-desc">${g.sub}</div>
-        <button class="play-card-btn" type="button" style="background:${g.color};">SPEEL ${g.title.toUpperCase()}</button>
-      </div>
-    </div>`).join('');
-
-  track.innerHTML = overviewCard + cards;
-  if (dots) {
-    dots.innerHTML = `
-      <button type="button" class="circle-icon-btn" aria-label="Vorig spel">←</button>
-      <button type="button" class="icon-pill" onclick="openAllGamesOverview()">☷ Alle spellen <span>${GAMES.length}</span></button>
-      <button type="button" class="circle-icon-btn" aria-label="Volgend spel">→</button>`;
-    const [prev,,next] = dots.children;
-    function go(direction) {
-      const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
-      const edge = track.scrollWidth - track.clientWidth;
-      const left = direction > 0 && track.scrollLeft >= edge-2 ? 0
-        : direction < 0 && track.scrollLeft <= 2 ? edge : track.scrollLeft + step * direction;
-      track.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    }
-    prev.onclick = () => go(-1);
-    next.onclick = () => go(1);
-  }
+  buildGameLibrary();
 }
 
 function openRules(gameId) {
@@ -309,10 +257,19 @@ function openSetup(gameId) {
   const g = GAMES.find(x => x.id === gameId) || GAMES[0];
   document.getElementById('setup-art').innerHTML = GAME_ART[gameId] || '';
   document.getElementById('setup-title').textContent = g.title;
-  document.getElementById('setup-sub').textContent = gameId === 'kartRace' ? 'Maak via QR Koppel een kamer. Alleen gekoppelde spelers rijden mee.' : g.sub;
+  const sub = document.getElementById('setup-sub');
+  sub.textContent = gameId === 'kartRace' ? 'Maak via QR Koppel een kamer. Alleen gekoppelde spelers rijden mee.' : g.sub;
+  if(g.fresh || GOKSPELLEN[gameId]){
+    const info=document.createElement('small');
+    info.className='fp-setup-info';
+    const count = GOKSPELLEN[gameId]?'Punten of slokken':{domino:'2–4 spelers',kwartet:'2–6 spelers',dammen:'1 tegen 1',zeeslag:'1 tegen 1',minigolf:'Vanaf 1 speler',emojiQuiz:'Vanaf 1 speler'}[gameId]||'Vanaf 2 spelers';
+    info.textContent = count + (window.roomEngine?.connected?' · QR-kamer':' · Eén scherm of QR');
+    if(['zeeslag','dammen'].includes(gameId)&&state.players.length>2)info.textContent+=' · Bij een duel spelen de eerste twee spelers.';
+    sub.append(info);
+  }
 
   const modeSection = document.getElementById('mode-section');
-  const hasOpponentMode = ['airhockey', 'vierOpEenRij', 'boterKaasEieren'].includes(gameId);
+  const hasOpponentMode = ['airhockey', 'vierOpEenRij', 'boterKaasEieren','dammen'].includes(gameId) && !window.roomEngine?.connected;
   if (modeSection) modeSection.style.display = hasOpponentMode ? 'block' : 'none';
   if (hasOpponentMode) {
     const selectedMode = gameId === 'airhockey' ? (state.airhockeyAiMode || 'ai') : (state.vsAiMode || 'ai');
@@ -322,7 +279,9 @@ function openSetup(gameId) {
   const isFacts = gameId === 'weetjes300';
   document.getElementById('fact-modes').hidden = !isFacts;
   document.getElementById('start-game-btn').hidden = isFacts;
+  document.getElementById('start-game-btn').disabled = false;
   document.getElementById('setup-screen').classList.toggle('fact-setup', isFacts);
+  document.getElementById('setup-screen').classList.toggle('vmr-setup', gameId === 'vraagMaarRaak');
 
   document.getElementById('quiz-themes-section').style.display=gameId==='kahoot'?'block':'none';
   if(gameId==='kahoot')window.renderQuizThemePicker?.();
@@ -341,20 +300,65 @@ function openSetup(gameId) {
   showScreen('setup-screen');
 }
 
+let vmrGroup = 'basis';
 function renderVmrCategorySelector() {
   const grid = document.getElementById('vmr-cat-grid');
-  if (!grid) return;
-  grid.innerHTML = VMR_CATEGORIES.map(c => `
-    <div class="vmr-cat-chip ${state.vmrSelectedCats.includes(c.id) ? 'active' : ''}" onclick="toggleVmrCat('${c.id}')">
-      <span>${c.emoji}</span><span>${c.name}</span>
-    </div>`).join('');
+  grid.innerHTML = VMR_CATEGORIES.filter(c => (c.group || 'basis') === vmrGroup).map(c => `
+    <button class="vmr-cat-chip" type="button" data-vmr-cat="${c.id}">
+      <span aria-hidden="true">${c.emoji}</span><span>${c.name.replace('Jeugdsentiment','Jeugd&shy;sentiment')}</span>
+    </button>`).join('');
+  updateVmrSelection();
 }
-window.toggleVmrCat = (catId) => {
-  const idx = state.vmrSelectedCats.indexOf(catId);
-  if (idx > -1) state.vmrSelectedCats.splice(idx, 1);
-  else state.vmrSelectedCats.push(catId);
-  renderVmrCategorySelector();
-};
+
+function updateVmrSelection() {
+  const selected = new Set(state.vmrSelectedCats);
+  for (const button of document.querySelectorAll('[data-vmr-group]')) {
+    const group = button.dataset.vmrGroup;
+    const categories = VMR_CATEGORIES.filter(c => (c.group || 'basis') === group);
+    const count = categories.filter(c => selected.has(c.id)).length;
+    button.querySelector('span').textContent = count + '/' + categories.length;
+    button.setAttribute('aria-pressed', String(vmrGroup === group));
+  }
+  for (const button of document.querySelectorAll('[data-vmr-cat]')) {
+    const active = selected.has(button.dataset.vmrCat);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  document.getElementById('vmr-count').textContent = selected.size ? selected.size + ' gekozen' : 'Kies minimaal 1';
+  document.getElementById('vmr-toggle-all-btn').disabled = selected.size === VMR_CATEGORIES.length;
+  document.getElementById('vmr-clear').disabled = !selected.size;
+  document.getElementById('start-game-btn').disabled = !selected.size;
+}
+
+function setupVmrPicker() {
+  for (const button of document.querySelectorAll('[data-vmr-group]')) {
+    button.onclick = () => {
+      vmrGroup = button.dataset.vmrGroup;
+      renderVmrCategorySelector();
+    };
+  }
+  document.getElementById('vmr-cat-grid').onclick = event => {
+    const id = event.target.closest('[data-vmr-cat]')?.dataset.vmrCat;
+    if (!id) return;
+    const selected = state.vmrSelectedCats;
+    if (selected.includes(id)) selected.splice(selected.indexOf(id), 1);
+    else selected.push(id);
+    updateVmrSelection();
+  };
+  document.getElementById('vmr-toggle-all-btn').onclick = () => {
+    state.vmrSelectedCats = VMR_CATEGORIES.map(c => c.id);
+    updateVmrSelection();
+  };
+  document.getElementById('vmr-clear').onclick = () => {
+    state.vmrSelectedCats = [];
+    updateVmrSelection();
+  };
+  const select = document.getElementById('custom-q-cat-select');
+  for (const c of VMR_CATEGORIES) {
+    select.add(new Option(c.emoji + ' ' + c.name + (c.id === 'nooitHebIkOoit' ? ' (18+)' : ''), c.id));
+  }
+  select.value = 'nooitHebIkOoit';
+}
 
 let editingPlayer = null;
 function editPlayer(player) {
@@ -457,7 +461,7 @@ window._baseStartCurrentGame = function() {
     ganzenbord: initGanzenbord, krokodil: initKrokodil, vierkant: initVierkant,
     mensErgerJeNiet: initMensErgerJeNiet, kingsen: initKingsen, bussen: initBussen,
     pesten: initPesten, rumikub: initTafelruzie,
-    paardenrace: initGokspellen, hogerLager: initHogerLager, weerwolven: initWeerwolven,
+    hogerLager: initHogerLager, weerwolven: initWeerwolven,
     mexen: initMexen, kettingreactie: renderKettingreactie, booimit: renderBooimit,
     airhockey: initAirhockey, raadjeDraai: renderRaadjeDraai, fruitNinja: renderFruitNinja,
     kopOfMunt: initKopOfMunt, galgje: renderGalgje, schaken: renderChess,
@@ -468,6 +472,7 @@ window._baseStartCurrentGame = function() {
     stemRonde: renderStemRonde, wieVanDeTwee: renderWieVanDeTwee, snelleVinger: initSnelleVinger
   };
   if(window.UPGRADED_GAME_IDS?.includes(state.currentGameId)) window.startUpgradedGame(state.currentGameId);
+  else if(GOKSPELLEN[state.currentGameId]) initGokspellen();
   else (runners[state.currentGameId] || renderPimpampet)();
   } catch (err) {
     console.error('Spel kon niet worden getekend:', err);
@@ -496,6 +501,8 @@ async function startCurrentGame() {
   try { await startCurrentGameInternal(); } finally { gameStartPending = false; }
 }
 async function startCurrentGameInternal() {
+  if (state.currentGameId === 'vraagMaarRaak' && !state.vmrSelectedCats.length) return showToast('Kies minstens één thema.');
+  if(window.Festival?.has(state.currentGameId) && !Festival.check(state.currentGameId))return;
   if(state.currentGameId==='impostor' && state.players.length<3){showToast('Impostor heeft minstens 3 spelers nodig.');return;}
   if(state.currentGameId==='kahoot' && !(window.roomEngine?.connected && window.roomSession?.isHost)){
     showToast('Maak eerst een QR-kamer voor Quiz.');window.openQrModal?.();return;
@@ -519,6 +526,7 @@ async function startCurrentGameInternal() {
       state.airhockeyAiMode = 'pvp';
     }
     try {
+      await window.Festival?.waitForLeave();
       await window.roomEngine.prepareGameStart(state.currentGameId);
     } catch (error) {
       showToast('⚠️ De kamer kon niet veilig naar een nieuw spel wisselen. Probeer opnieuw.');
@@ -581,6 +589,7 @@ window.openAddQuestionsModal = () => {
 function bootApp() {
   renderCarousel();
   syncGlobalModeButtons();
+  setupVmrPicker();
 
   const splash = document.getElementById('splash-screen');
   if (splash) {
@@ -617,7 +626,7 @@ function bootApp() {
   });
   const setOpponentMode = (mode) => {
     if (state.currentGameId === 'airhockey') state.airhockeyAiMode = mode;
-    else if (['vierOpEenRij', 'boterKaasEieren'].includes(state.currentGameId)) state.vsAiMode = mode;
+    else if (['vierOpEenRij', 'boterKaasEieren','dammen'].includes(state.currentGameId)) state.vsAiMode = mode;
     document.getElementById('mode-punten')?.classList.toggle('selected', mode === 'ai');
     document.getElementById('mode-drank')?.classList.toggle('selected', mode === 'pvp');
     playTone(mode === 'ai' ? 620 : 740, 'triangle', 0.08);

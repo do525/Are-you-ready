@@ -14,28 +14,18 @@
 }
 .gok button:focus-visible { outline:3px solid white; outline-offset:2px }
 .gok button:active { transform:scale(.97) }
-.gok h2,.gok h3,.gok-grid strong,.gok .primary-btn { font:700 clamp(1.12rem,5vw,1.45rem) Fredoka,sans-serif }
+.gok h2,.gok h3,.gok .primary-btn { font:700 clamp(1.12rem,5vw,1.45rem) Fredoka,sans-serif }
 .gok h2 { color:var(--accent) }
 .gok-hint { font-size:.88rem; line-height:1.4; font-weight:700; color:#d5d7e8; text-wrap:balance }
 .gok-mode,.gok-options { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px }
-.gok-mode { background:#101121; padding:5px; border:1px solid #ffffff29; border-radius:18px }
+.gok-mode { --accent:#00f5d4; background:#101121; padding:5px; border:1px solid #ffffff29; border-radius:18px }
 .gok-mode button { background:none; border:none; font-size:1.03rem }
 .gok-mode button:last-child { --accent:#ff8bbc }
 .gok button[aria-pressed=true] { color:#0d1020; border-color:var(--accent); background:var(--accent); box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 18%,transparent) }
-.gok-grid { display:grid; flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-.gok-grid button {
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:10px 3px; gap:3px; border-radius:19px;
-  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 19%,transparent),transparent 82%),#161728;
-  border-color:color-mix(in srgb,var(--accent) 42%,#161728);
-}
-.gok-grid button span { font-size:clamp(1.8rem,5.4dvh,3rem); line-height:1.16; filter:drop-shadow(0 3px 3px #0006) }
-.gok-grid strong { font-size:clamp(.96rem,4.35vw,1.28rem); color:var(--accent) }
-.gok-grid small { font-size:clamp(.71rem,3vw,.84rem); color:#d2d3e2 }
 @media(hover:hover) {
   .gok button:enabled:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px #0005 }
 }
-.gok header,.gok h3,.gok-bet { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.gok h3,.gok-bet { display:flex; align-items:center; justify-content:space-between; gap:6px }
 .gok header strong,.gok h3 small { font:900 .82rem Nunito,sans-serif; color:#d6dbea; flex-shrink:0; border-radius:20px; padding:6px 10px; background:#ffffff10 }
 .gok-board,.gok-form,.gok-bets { border:1px solid #ffffff24; border-radius:20px; padding:12px; background:#141525 }
 .gok-board {
@@ -49,7 +39,6 @@
 .gok-lotto-options { grid-template-columns:repeat(6,minmax(0,1fr)) }
 .gok-slots-options button { font-size:1.55rem }
 .gok .primary-btn { font-size:1.05rem; padding:12px; border:none; box-shadow:none }
-.gok .gok-back { color:#d5daed; background:none; flex-shrink:0 }
 .gok-bets { padding:3px 12px }
 .gok-bet { font-size:.86rem; padding:9px 0; text-align:left; font-weight:700 }
 .gok-bet + .gok-bet { border-top:1px solid #ffffff1a }
@@ -62,6 +51,7 @@
 .gok-hand { color:var(--accent); font-weight:900 }
 .gok-cards { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; padding:5px 0 }
 .gok .playing-card { width:68px; height:94px; border-radius:9px; border-width:2px; padding:4px; box-shadow:0 4px 10px #0005; overflow:hidden }
+.gok .playing-card > span:only-child { font-size:2.1rem!important }
 .gok .playing-card-corner { width:19px; font-size:.9rem; white-space:nowrap; overflow-wrap:normal }
 .gok-hand .playing-card:not(:last-child) .bot { visibility:hidden }
 .gok-bet small { display:block; font-size:.85rem; color:#b5bbd6; word-spacing:3px }
@@ -73,7 +63,7 @@
 }
 .gok-wheel div,.gok-wheel b,.gok-wheel div::after,.gok-wheel i { position:absolute; inset:0; border-radius:50% }
 .gok-wheel div { transform:rotate(var(--stop)); overflow:hidden }
-.gok-wheel b { font-size:clamp(.52rem,1.35dvh,.69rem); padding-top:3px; color:white }
+.gok-wheel b { inset:0 45%; font-size:clamp(.52rem,1.35dvh,.69rem); padding-top:3px; color:white }
 .gok-wheel div::after {
   content:""; inset:15%; border:3px double #e6b968;
   background:radial-gradient(circle,#fff6b8,#ec983a 9%,#5f2d13 10%,#4c2922 13%,#13947c 14%,#064b49 70%);
@@ -104,9 +94,7 @@
 }
 @media (max-height:720px) {
   .gok { gap:7px }
-  .gok-grid { gap:6px }
-  .gok-grid button,.gok-board,.gok-form { padding:7px; gap:5px }
-  .gok-grid button { gap:1px }
+  .gok-board,.gok-form { padding:7px; gap:5px }
   .gok-hint { font-size:.8rem }
 }
 @media (prefers-reduced-motion:no-preference) {

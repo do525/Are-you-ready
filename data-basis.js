@@ -57,13 +57,6 @@ const GAME_ART = {
   mensErgerJeNiet: `<svg viewBox="0 0 200 200"><rect x="28" y="28" width="144" height="144" rx="24" fill="#131629" stroke="#fee440" stroke-width="5"/><circle cx="66" cy="66" r="18" fill="#ef4444"/><circle cx="134" cy="66" r="18" fill="#38bdf8"/><circle cx="66" cy="134" r="18" fill="#22c55e"/><circle cx="134" cy="134" r="18" fill="#facc15"/></svg>`,
   kingsen: `<svg viewBox="0 0 200 200"><rect x="52" y="36" width="96" height="128" rx="14" fill="#fff" stroke="#fb7185" stroke-width="5"/><text x="100" y="114" text-anchor="middle" fill="#e11d48" font-family="Fredoka" font-size="42" font-weight="700">K♥</text></svg>`,
   bussen: `<svg viewBox="0 0 200 200"><rect x="34" y="54" width="132" height="80" rx="20" fill="#38bdf8" stroke="#fff" stroke-width="4"/><circle cx="64" cy="142" r="11" fill="#cbd5e1"/><circle cx="136" cy="142" r="11" fill="#cbd5e1"/><text x="100" y="104" text-anchor="middle" fill="#fff" font-family="Fredoka" font-size="24" font-weight="700">BUS</text></svg>`,
-  paardenrace: `<svg viewBox="0 0 200 200">
-    <circle cx="100" cy="100" r="86" fill="#15162b" stroke="#00f5d4" stroke-width="4" stroke-dasharray="14 6"/>
-    <g transform="rotate(-18 85 100)"><rect x="44" y="39" width="82" height="118" rx="10" fill="#fff5df"/>
-    <path d="M85 130C74 118 51 98 62 84Q72 72 85 86Q98 72 108 84C119 98 96 118 85 130" fill="#ff2a65"/>
-    <text x="52" y="64" font-size="22" font-weight="900" fill="#ff2a65">A</text></g>
-    <g transform="rotate(18 133 119)" fill="#191630"><rect x="98" y="84" width="70" height="70" rx="15" fill="#00f5d4" stroke="#191630" stroke-width="5"/>
-    <circle cx="116" cy="102" r="6"/><circle cx="150" cy="102" r="6"/><circle cx="133" cy="119" r="6"/><circle cx="116" cy="136" r="6"/><circle cx="150" cy="136" r="6"/></g></svg>`,
   hogerLager: `<svg viewBox="0 0 200 200"><rect x="56" y="40" width="88" height="118" rx="16" fill="#fff" stroke="#00f5d4" stroke-width="4"/><text x="100" y="112" text-anchor="middle" fill="#09090f" font-family="Fredoka" font-size="42" font-weight="700">7♠</text></svg>`,
   weerwolven: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="74" fill="#18152e" stroke="#9d4edd" stroke-width="5"/><text x="100" y="118" text-anchor="middle" font-size="60">🐺</text></svg>`,
   mexen: `<svg viewBox="0 0 200 200"><rect x="44" y="54" width="112" height="92" rx="18" fill="#181b30" stroke="#fee440" stroke-width="5"/><text x="100" y="112" text-anchor="middle" fill="#fee440" font-family="Fredoka" font-size="30" font-weight="700">MEX 21</text></svg>`,
@@ -104,7 +97,7 @@ const GAME_ART = {
 const GAMES = [
   { id: 'pimpampet', title: 'Letterpijn', badge: 'Klassieker', color: '#00f5d4', sub: 'Draai een letter en noem zo snel mogelijk iets uit de categorie!', rules: '1. Draai het letterwiel.\n2. Wie het eerst een geldig woord met die letter roept wint!' },
   { id: 'truthOrDare', title: 'Truth or Dare', badge: 'Party', color: '#ff2a85', sub: 'Kies jij voor de keiharde waarheid of een legendarische opdracht?', rules: '1. Kies Truth of Dare.\n2. Voer de opdracht uit of beantwoord eerlijk.' },
-  { id: 'vraagMaarRaak', title: 'Vraag Maar Raak!', badge: '10 Categorieën', color: '#fee440', sub: 'Stel je eigen kaartendek samen uit 10 categorieën!', rules: '1. Kies minimaal 1 categorie.\n2. Trek om de beurt een kaart.' },
+  { id: 'vraagMaarRaak', title: 'Vraag Maar Raak!', badge: 'Vraagthema’s', color: '#fee440', sub: 'Kies één thema of maak je eigen mix.', rules: '1. Kies minimaal 1 categorie.\n2. Trek om de beurt een kaart.' },
   { id: 'verbodenWoord', title: 'Verboden Woord', badge: 'Tikkende Wekker', color: '#38bdf8', sub: 'Normaal (1 woord) of Extreem (4 verboden woorden) met wekker!', rules: '1. Omschrijf het woord zonder de verboden woorden te gebruiken.' },
   { id: 'thirtySeconds', title: '30 Seconds', badge: 'Tegen de klok', color: '#f97316', sub: 'Omschrijf 5 begrippen binnen 60 seconden!', rules: '1. Omschrijf de 5 woorden zonder het woord zelf te noemen.' },
   { id: 'triviant', title: 'Hersenspinsels', badge: 'Bordspel', color: '#38bdf8', sub: 'Verzamel alle 6 de taartpunten op het speelbord!', rules: '1. Gooi de dobbelsteen en beantwoord de vraag goed.' },
@@ -118,7 +111,6 @@ const GAMES = [
   { id: 'bussen', title: 'Slokkenrit', badge: 'Ride the Bus', color: '#38bdf8', sub: '4 voorrondes, de piramide en de verliezer moet de bus in!', rules: '1. Raad de 4 voorrondes en overleef de bus.' },
   { id: 'pesten', title: 'Pesten', badge: 'Kaartspel', color: '#00f5d4', sub: 'Speel je kaarten slim weg en pest met speciale kaarten!', rules: '1. Speel op kleur of waarde. Wie als eerste alle kaarten kwijt is, wint.' },
   { id: 'rumikub', title: 'Tafelruzie', badge: 'Tegels & Tactiek', color: '#f59e0b', sub: 'Leg slimme setjes en reeksen en raak als eerste je tegels kwijt!', rules: '1. Maak geldige groepjes of reeksen van minimaal 3 tegels.' },
-  { id: 'paardenrace', title: 'Gokspellen', badge: '8 spellen', color: '#00f5d4', sub: 'Van paardenrace tot roulette. Speel om punten of slokken!', rules: 'Kies punten of slokken en daarna een spel. Elke speler kiest een inzet van 1 tot 5. Bij punten krijg je je inzet erbij als je wint en gaat die eraf als je verliest. Bij slokken mag de winnaar de inzet uitdelen. Bij gelijkspel gebeurt er niets. Na de uitslag kun je opnieuw spelen of een ander spel kiezen.' },
   { id: 'hogerLager', title: 'Hoger / Lager', badge: 'Snel Kaartspel', color: '#00f5d4', sub: 'Raad of de volgende kaart hoger of lager is!', rules: '1. Goed = +1 in de pot; fout = drinken!' },
   { id: 'weerwolven', title: 'Nachtprooi', badge: 'Spelleider', color: '#9d4edd', sub: 'De app is de spelleider tijdens de nacht en dag!', rules: '1. Bekijk in stilte je rol en stem overdag de weerwolf weg.' },
   { id: 'mexen', title: 'Mexen', badge: 'Dobbelspel', color: '#fee440', sub: 'Gooi 2 dobbelstenen in max. 3 worpen; 21 = MEX!', rules: '1. Hoogste steen is tiental; wie het laagst gooit verliest.' },

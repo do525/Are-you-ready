@@ -669,6 +669,103 @@
       color: #ffffff;
     }
 
+    .vmr-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 4px;
+      margin-bottom: 14px;
+      background: #0c0e1b;
+      border: 1px solid #ffffff1a;
+      border-radius: 17px;
+    }
+    .vmr-groups button, .vmr-tools button {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 8px;
+      border-radius: 12px;
+      font: 900 .87rem Nunito, sans-serif;
+      color: #cbd1e7;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    .vmr-groups button[aria-pressed=true] {
+      background: #2a2c46;
+      color: white;
+      border-color: #ffffff26;
+    }
+    .vmr-groups span {
+      font-size: .75rem;
+      border-radius: 12px;
+      color: #7ef8e5;
+      background: #44f7e11a;
+      padding: 2px 8px;
+    }
+    .vmr-groups [data-vmr-group=themas] span { color: #ffabd0; background: #ff4d9d24 }
+    #vmr-cat-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    #vmr-cat-grid button {
+      text-align: left;
+      font-family: Nunito, sans-serif;
+      min-height: 46px;
+      line-height: 1.2;
+      font-size: .87rem;
+      overflow-wrap: anywhere;
+    }
+    #vmr-cat-grid button span:first-child { font-size: 1.12rem }
+    #vmr-cat-grid button.active::after { content: '✓'; margin-left: auto; color: var(--neon-cyan); font-weight: 900 }
+    .vmr-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 12px;
+      margin-top: 14px;
+      border-top: 1px solid #ffffff1a;
+    }
+    .vmr-tools button {
+      padding-inline: 14px;
+      font-size: .8rem;
+      background: #ffffff0a;
+      border-color: #ffffff25;
+    }
+    #vmr-count { color: var(--neon-cyan); font-size: .85rem; font-weight: 900; margin-right: auto }
+    #vmr-categories-section button:disabled, #start-game-btn:disabled { opacity: .46; box-shadow: none }
+    #vmr-categories-section button:focus-visible { outline: 2px solid white; outline-offset: 1px }
+    @media (hover:hover) {
+      #vmr-categories-section button:enabled:hover { border-color: var(--neon-cyan) }
+    }
+    @media (min-width: 700px) {
+      #vmr-cat-grid:has(:nth-child(12)) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+      #vmr-cat-grid button { min-height: clamp(44px,6.3dvh,56px) }
+    }
+    @media (max-width: 540px) {
+      #vmr-categories-section { padding: 10px }
+      .vmr-groups { margin-bottom: 10px }
+      .vmr-groups button { font-size: .79rem; column-gap: 4px }
+      .vmr-groups span { font-size: .7rem; padding: 2px 5px }
+      #vmr-cat-grid { gap: 6px }
+      #vmr-cat-grid button { font-size: .8rem; gap: 4px; padding: 7px }
+      .vmr-tools { margin-top: 10px; padding-top: 10px }
+      .vmr-tools button { padding-inline: 8px; font-size: .76rem; flex-shrink: 0 }
+      #vmr-count { font-size: .78rem }
+    }
+    @media (max-width: 379px) {
+      #vmr-cat-grid button { font-size: .76rem; padding: 6px 5px; hyphens: auto }
+      #vmr-cat-grid button span:first-child { font-size: .92rem }
+      .vmr-groups button { flex-direction: column; gap: 2px }
+    }
+    @media (max-width: 410px) {
+      #vmr-cat-grid button.active::after { font-size: .73rem }
+      #vmr-cat-grid button[data-vmr-cat=jeugdsentiment] { letter-spacing: -.025em }
+    }
+    @media (max-width: 360px) {
+      #vmr-cat-grid button.active::after { display:none }
+    }
+
     /* BUTTONS */
     .primary-btn {
       width: 100%;

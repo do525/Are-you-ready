@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(__dirname + '/gokspellen.js', 'utf8');
 
-function table(mode, draws = [], values = []) {
+function table(currentGameId, mode, draws = [], values = []) {
   const timers = [];
   const stage = {innerHTML:'', querySelector:() => null};
   const players = [{name:'A', score:0}, {name:'B', score:2}];
-  const state = {mode, players, currentGameId:'paardenrace', turnIndex:0};
+  const state = {mode, players, currentGameId, turnIndex:0};
   const context = {
     state, window:{}, document:{getElementById:() => stage},
     Math:Object.assign(Object.create(Math), {random:() => draws.shift() ?? 0}),
@@ -34,28 +34,30 @@ function table(mode, draws = [], values = []) {
 
 // A wint, B verliest met verschillende inzetten. Ook bij herstart slechts eenmaal scoren.
 const games = [
-  ['Paardenrace', [], [2,3,4,5,6,7,8]],
-  ['Roulette', [1/37]],
-  ['Eenentwintig', [], [10,8,14,9,10,7]],
-  ['Fruitautomaat', [0,0,0]],
-  ['Zeven', [0,0]],
-  ['Balletje-balletje', [0]],
-  ['Kaartduel', [], [14,13]],
-  ['Lotto', [0,.99,.99,.99]]
+  ['paardenrace', [], [2,3,4,5,6,7,8]],
+  ['roulette', [1/37]],
+  ['eenentwintig', [], [10,8,14,9,10,7]],
+  ['fruitautomaat', [0,0,0]],
+  ['zeven', [0,0]],
+  ['balletjeBalletje', [0]],
+  ['kaartduel', [], [14,13]],
+  ['lotto', [0,.99,.99,.99]],
+  ['plinko', [0,0,0,0,0,0,0,0]]
 ];
 for (const mode of ['punten','drank']) {
-  games.forEach(([title, draws, cards], i) => {
-    const t = table(mode, [...draws], cards);
-    t.act('start', i);
-    assert.ok(t.html().includes(title));
+  games.forEach(([id, draws, cards]) => {
+    const t = table(id, mode, [...draws], cards);
+    assert.match(t.html(), /data-gok-phase="bets"/);
+    assert.doesNotMatch(t.html(), /gok-grid|Alle gokspellen/);
     t.act('stake', 3);
     t.act('confirm');
-    if (i === 2) t.act('stand');
+    if (id === 'eenentwintig') t.act('stand');
     assert.equal(t.state.turnIndex,1);
+    t.act(mode === 'punten' ? 'sips' : 'points');
     t.act('pick', 1);
     t.act('stake', 5);
     t.act('confirm');
-    if (i === 2) t.act('stand');
+    if (id === 'eenentwintig') t.act('stand');
     t.act('confirm');
     t.finish();
     assert.match(t.html(), /data-outcome="1"/);
@@ -66,9 +68,7 @@ for (const mode of ['punten','drank']) {
     t.act('again');
     assert.equal(t.state.turnIndex,0);
     assert.doesNotMatch(t.html(), /data-outcome=/);
-    t.act('menu');
     t.act(mode === 'punten' ? 'sips' : 'points');
-    t.act('start', i);
     assert.match(t.html(), mode === 'punten' ? /1 slok/ : /1 punt/);
     assert.deepEqual(t.scores(), expected);
     assert.equal(t.state.mode, mode);
@@ -76,8 +76,7 @@ for (const mode of ['punten','drank']) {
 }
 
 for (const [game,draws,cards] of [[1,[0]], [4,[0,.99]], [6,[],[10,10]], [2,[],[10,8,14,7,9,9]]]) {
-  const t = table('punten',draws,cards);
-  t.act('start',game);
+  const t = table(games[game][0],'punten',draws,cards);
   for (let i=0;i<2;i++) {
     t.act('confirm');
     if (game===2) t.act('stand');
@@ -88,12 +87,11 @@ for (const [game,draws,cards] of [[1,[0]], [4,[0,.99]], [6,[],[10,10]], [2,[],[1
 }
 
 // De bank gaat boven 21. Een dubbele aas telt flexibel, een te hoge hand verliest sowieso.
-const t = table('punten',[],[10,6,14,14,9,10,9,4,10]);
-t.act('start',2);
+const t = table('eenentwintig','punten',[],[10,6,14,14,9,10,9,4,10]);
 t.act('confirm');
 t.act('hit');
 t.act('confirm');
 t.act('hit');
 t.finish();
 assert.deepEqual(t.scores(),[1,1]);
-console.log('Geslaagd: 8 spellen in beide modi, beurtwissels, herstart, gelijkspel en aaswaarden.');
+console.log('Geslaagd: 9 spellen in beide modi, beurtwissels, herstart, gelijkspel en aaswaarden.');

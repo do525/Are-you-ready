@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const acorn=require('internal/deps/acorn/acorn/dist/acorn');
 const output=process.argv[2];if(!output)throw Error('Geef het uitvoerbestand op.');
 const ctx={console};ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
-const dataFiles=['data-basis.js','vmr-grappig.js','vmr-normaal.js','vmr-spicy.js','vmr-extreem.js','vmr-nooit.js','vmr-overig.js','vmr-aanvulling.js','truth-or-dare.js','woordspellen.js','wie-charades-booimit.js','triviant-weetjes.js','weetjes-bank.js','quiz-themas.js'];
+const dataFiles=['data-basis.js','vmr-grappig.js','vmr-normaal.js','vmr-spicy.js','vmr-extreem.js','vmr-nooit.js','vmr-overig.js','vmr-aanvulling.js','vmr-themas.js','truth-or-dare.js','woordspellen.js','wie-charades-booimit.js','triviant-weetjes.js','weetjes-bank.js','quiz-themas.js'];
 for(const f of dataFiles)vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const data=vm.runInContext('({DATA_POOLS,VMR_POOL,WEETJES_300,quiz:window.QUIZ_THEMES,bank:window.WEETJES_BANK,games:GAMES,categories:VMR_CATEGORIES})',ctx);
 const strings=new Set();

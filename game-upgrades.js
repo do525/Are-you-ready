@@ -236,7 +236,7 @@
     if(!changed)return false;
     scoreOpen=null;d.revision++;state.turnIndex=d.turn;publish(d);return true;
   }
-  window.startUpgradedGame=id=>{if(has(id))init(id);};
+  window.startUpgradedGame=id=>{if(window.Festival?.has(id))return Festival.start(id);if(has(id))init(id);};
   window.newUpgradedRound=()=>{
     const d=window.upgradeState;
     if(!d?.done||d.busy||d.id!==state.currentGameId||(room()&&!host()))return;
@@ -245,11 +245,13 @@
     init(d.id,d.revision+1);
     return publish(window.upgradeState);
   };
-  window.upgradeBeforePublish=beforePublish;
+  const isFestival=()=>window.Festival?.has(state.currentGameId);
+  window.upgradeBeforePublish=()=>isFestival()?Festival.beforePublish():beforePublish();
   const pack=d=>d&&has(d.id)&&d.id===state.currentGameId?{id:d.id,serialized:JSON.stringify(publicState(d))}:null;
-  window.upgradeSnapshot=()=>pack(window.upgradeState);
-  window.upgradePrivateVersion=()=>window.upgradeState?.privateVersion||null;
+  window.upgradeSnapshot=()=>isFestival()?Festival.snapshot():pack(window.upgradeState);
+  window.upgradePrivateVersion=()=>isFestival()?Festival.version():window.upgradeState?.privateVersion||null;
   window.applyUpgradedRoomData=(data,priv)=>{
+    if(isFestival())return Festival.receive(data,priv);
     if(data?.serialized){try{data=JSON.parse(data.serialized);}catch(_){return;}}
     if(!data||!has(data.id)||data.id!==state.currentGameId)return;
     const epoch=window.roomEngine?.gameEpoch;
@@ -260,6 +262,7 @@
     state.turnIndex=data.turn;render();
   };
   window.handleUpgradeRoomAction=a=>{
+    if(isFestival())return Festival.remote(a);
     const d=window.upgradeState;if(!host()||!d||a?.id!==d.id||a.revision!==d.revision)return;
     apply(d,a);
   };
