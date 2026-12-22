@@ -454,7 +454,7 @@ function renderVraagMaarRaak() {
       ${topLieBarHtml}
       <div class="prompt-card" onclick="nextVmrCardFromTap()" style="border-color:${catMeta.color}66;padding:16px;cursor:pointer;gap:12px;">
         <div class="prompt-category" style="color:${catMeta.color};">${catMeta.emoji} ${catMeta.name}</div>
-        <div class="prompt-text" style="font-size:clamp(1.15rem,4.6vw,1.55rem);">${text}</div>
+        <div class="prompt-text" style="font-size:clamp(1.15rem,4.6vw,1.55rem);">${partyText(text)}</div>
         <div style="font-size:0.75rem;color:var(--neon-cyan);font-weight:800;margin-top:6px;">
           👆 Tik op de kaart voor de volgende kaart
         </div>
@@ -739,7 +739,7 @@ function renderThirtySeconds() {
         ${headerPillHtml()}
         <div class="prompt-card" style="gap:14px;cursor:pointer;" onclick="openThirtyCard()">
           <div style="font-size:3.6rem;">⏰🃏</div>
-          <div class="prompt-category">30 SECONDS KAART</div>
+          <div class="prompt-category">WOORDENSPRINT</div>
         <div class="prompt-text" style="font-size:1.45rem;color:var(--neon-yellow);">Tik om de vijf begrippen te zien</div>
         <p style="font-size:0.82rem;color:var(--text-muted);max-width:270px;">
           Je hebt 60 seconden. Tik elk goed geraden begrip aan.
@@ -809,7 +809,7 @@ function renderBooimit() {
           ${loser.avatar} ${loser.name} had de telefoon vast toen de bom afging!
         </p>
         <p style="font-size:0.86rem;font-weight:900;color:var(--neon-pink);">
-          ${state.mode === 'drank' ? '🍻 Neem nu je slok / adje!' : '🏆 -1 punt voor het scorebord!'}
+          ${state.mode === 'drank' ? '🥤 Eén slok of pas.' : '🏆 -1 punt voor het scorebord!'}
         </p>
         <p style="font-size:0.76rem;color:#9ca3af;font-weight:800;margin-top:4px;">
           Tik op de kaart voor een nieuwe bom
@@ -975,7 +975,7 @@ function renderRaadjeDraai() {
 
       paths += `
         <path d="M120 120 L${x1.toFixed(1)} ${y1.toFixed(1)} A112 112 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${sliceColors[i]}" stroke="#09090f" stroke-width="2.5"/>
-        <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${darkText ? '#09090f' : '#ffffff'}" font-family="Nunito" font-size="8.2" font-weight="900" transform="rotate(${deg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${label}</text>
+        <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${darkText ? '#09090f' : '#ffffff'}" font-family="Nunito" font-size="8.2" font-weight="900" transform="rotate(${deg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${partyText(label)}</text>
       `;
     }
     return `
@@ -1001,7 +1001,7 @@ function renderRaadjeDraai() {
             ${buildWheelSvg()}
           </div>
         </div>
-        <div id="raadje-result-txt" class="prompt-text" style="font-size:1.3rem;color:var(--neon-yellow);">${result}</div>
+        <div id="raadje-result-txt" class="prompt-text" style="font-size:1.3rem;color:var(--neon-yellow);">${partyText(result)}</div>
       </div>
 
       <button class="sub-btn" onclick="openSetup('raadjeDraai')">🎡 Kies Ander Rad / Zelf Maken</button>
@@ -1520,8 +1520,8 @@ function initKingsen() {
     10: { title: '10 • Categorie', desc: 'Kies een categorie (bijv. biermerken). Wie blijft hangen drinkt 2 slokken!' },
     11: { title: 'Boer • Regel Verzinnen', desc: 'Verzin een nieuwe spelregel! Vul hem hieronder in zodat iedereen hem kan terugzien.' },
     12: { title: 'Vrouw • Vragenronde', desc: 'Stel een vraag aan iemand. Die mag alleen antwoorden met een nieuwe vraag!' },
-    13: { title: "Koning • King's Cup!", desc: 'Schenk een scheut van je drankje in het midden! De 4e Koning drinkt hem leeg!' },
-    14: { title: 'Aas • Waterval!', desc: 'Iedereen begint tegelijk te drinken. Niemand mag stoppen voordat de speler voor hem stopt!' }
+    13: { title: "Koning • King's Cup!", desc: 'Bedenk een toost. Bij de vierde koning proosten jullie samen!' },
+    14: { title: 'Aas • De wave!', desc: 'Steek om de beurt je armen omhoog en maak een wave rond de tafel!' }
   };
 
   let deck = createDeck52(false);
@@ -1561,7 +1561,7 @@ function initKingsen() {
   window.saveKingsenCustomRule = () => {
     const inp = document.getElementById('kingsen-rule-input');
     if (!inp || !inp.value.trim()) return;
-    customRules.push(inp.value.trim());
+    customRules.push(partyText(inp.value.trim()));
     inp.value = '';
     playTone(700, 'triangle', 0.1);
     showToast('📜 Nieuwe regel opgeslagen!');

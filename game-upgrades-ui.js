@@ -32,7 +32,7 @@
     const cols=n<=16?4:n<=36?6:n<=64?8:10;
     const narrow=n<=16?4:n<=36?6:n<=64?7:8;
     const wide=n<=16?5:n<=36?9:n<=64?13:20;
-    return head('🃏 Memory',d)+'<div class="up-memory" style="--mem-cols:'+cols+';--mem-rows:'+Math.ceil(n/cols)+';--small-cols:'+narrow+';--small-rows:'+Math.ceil(n/narrow)+';--wide-cols:'+wide+';--wide-rows:'+Math.ceil(n/wide)+'">'+
+    return head('🃏 Zoek de paren',d)+'<div class="up-memory" style="--mem-cols:'+cols+';--mem-rows:'+Math.ceil(n/cols)+';--small-cols:'+narrow+';--small-rows:'+Math.ceil(n/narrow)+';--wide-cols:'+wide+';--wide-rows:'+Math.ceil(n/wide)+'">'+
       d.cards.map((c,i)=>btn(c.open||c.matched?esc(c.sym):'<span class="mem-back">✦</span>','flip',i,!can()||d.locked||c.open||c.matched,'up-mem-card '+(c.matched?'matched':c.open?'opened':'closed'))).join('')+
       '</div>'+note('🎯 '+d.pairs+' / '+n/2+' paren · '+n+' kaarten'+(d.done?' · Spel afgelopen!':''));
   }

@@ -163,7 +163,10 @@ function showScreen(id) {
     if (window.roomEngine?.connected && window.roomSession?.isHost) window.roomEngine.prepareGameStart().catch(() => {});
   }
   clearActiveTimers();
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.inert = s.id !== id;
+  });
   const target = document.getElementById(id);
   if (id === 'game-screen') {
     const game = GAMES.find(g => g.id === state.currentGameId);
@@ -183,7 +186,10 @@ window.enterHub = function() {
 window.toggleSoundMute = function(btnEl) {
   state.soundOn = !state.soundOn;
   const target = btnEl || document.getElementById('sound-toggle-btn');
-  if (target) target.textContent = state.soundOn ? '🔊' : '🔇';
+  if (target) {
+    target.textContent = state.soundOn ? '🔊' : '🔇';
+    target.setAttribute('aria-pressed', String(state.soundOn));
+  }
   showToast(state.soundOn ? 'Geluid aan 🔊' : 'Geluid uit 🔇');
 };
 
@@ -437,7 +443,7 @@ function addPlayerFromInput() {
   if(window.roomEngine?.connected){showToast('Gebruik QR Koppel om spelers toe te voegen.');return;}
   const inp = document.getElementById('player-name-input');
   const val = inp.value.trim();
-  if (!val || /[<>]/.test(val)) { showToast('Vul een naam zonder < of > in.'); return; }
+  if (!validPlayerName(val)) { showToast('Kies een naam van maximaal 16 tekens zonder speciale tekens.'); return; }
   const profile = { name: val, avatar: state.selectedAvatar || '🦁' };
   if (editingPlayer) Object.assign(editingPlayer, profile);
   else state.players.push({ ...profile, score: 0 });
@@ -591,13 +597,19 @@ function bootApp() {
   syncGlobalModeButtons();
   setupVmrPicker();
 
-  const splash = document.getElementById('splash-screen');
-  if (splash) {
-    splash.onclick = (e) => {
-
-      enterHub();
-    };
-  }
+  document.querySelectorAll('.screen').forEach(s => { s.inert = !s.classList.contains('active'); });
+  document.getElementById('ready-count').textContent = GAMES.length;
+  document.getElementById('splash-screen').onclick = event => {
+    if (event.target.closest('footer, #ready-join')) return;
+    enterHub();
+    if (event.detail === 0) document.querySelector('[data-filter=party]')?.focus();
+  };
+  document.getElementById('ready-join').onclick = () => {
+    enterHub();
+    window.openQrModal();
+    const input = document.getElementById('join-room-code-input');
+    if (!window.roomEngine.connected && input) input.focus();
+  };
 
   document.getElementById('players-btn').addEventListener('click', openPlayersModal);
   document.getElementById('player-form').addEventListener('submit', event => {

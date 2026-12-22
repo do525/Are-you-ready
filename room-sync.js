@@ -12,6 +12,46 @@ const QR_ONLY_GAME_IDS = ['kahoot', 'stemRonde', 'wieVanDeTwee', 'snelleVinger']
 const SIMULTANEOUS_QR_GAME_IDS = ['kartRace', 'kahoot', 'stemRonde', 'wieVanDeTwee', 'snelleVinger'];
 const PRIVATE_ROOM_GAME_IDS = ['deDealer', 'presidential', 'picolo', 'impostor'];
 
+// Bestaande uitnodigingen van vier tekens blijven bruikbaar.
+const ROOM_CODE = /^(?:[A-Z0-9]{4}|[A-Z0-9]{6})$/;
+function newRoomCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), n => alphabet[n % 32]).join('');
+}
+function roomJoinLink(code) {
+  const base = /^https?:$/.test(location.protocol) ? location.href : window.releaseConfig?.siteUrl;
+  if (!base || !/^https?:\/\//i.test(base)) return '';
+  const url = new URL('./', base);
+  url.searchParams.set('r', code);
+  return url.href;
+}
+
+function roomProfile(p, uid) {
+  const name = typeof p?.name === 'string' ? p.name.trim() : '';
+  if (!validPlayerName(name)) return null;
+  const avatar = AVATARS.includes(p.avatar) || p.avatar === '🤓' ? p.avatar : '🦊';
+  return {name, avatar, score:Number(p.score)||0, uid};
+}
+
+// Een gast stuurt de positie van een keuze door. Alleen de host voert de actie uit.
+function showRoomSnapshot(stage, html) {
+  if (!window.DOMPurify?.isSupported || typeof html !== 'string') {
+    stage.textContent = 'Deze browser kan het gedeelde spelbord niet tonen.';
+    return;
+  }
+  const fragment = DOMPurify.sanitize(html, {
+    RETURN_DOM_FRAGMENT:true,
+    ALLOWED_TAGS:['div','section','article','header','footer','main','aside','span','strong','em','b','i','p','small','h1','h2','h3','h4','br','hr','ul','ol','li','label','button','input','img','table','thead','tbody','th','tr','td','svg','g','circle','line','rect','text','path','polygon','ellipse','defs','linearGradient','stop'],
+    ALLOWED_ATTR:['id','class','title','type','role','disabled','readonly','style','alt','width','height','src','value','min','max','step','placeholder','viewBox','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','d','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','points','opacity','transform','text-anchor','dominant-baseline','font-size','font-weight']
+  });
+  for (const node of fragment.querySelectorAll('[src],[style],input')) {
+    if (node.hasAttribute('src') && !/^data:image\/(?:png|jpeg);base64,/i.test(node.getAttribute('src'))) node.removeAttribute('src');
+    if (node.hasAttribute('style') && /url\s*\(|image-set\s*\(|\\|@import/i.test(node.getAttribute('style'))) node.removeAttribute('style');
+    if (node.tagName === 'INPUT') node.disabled = true;
+  }
+  stage.replaceChildren(fragment);
+}
+
 
 const STEM_PROMPTS = ["Wie zou als eerste overleven in een horrorfilm?","Wie heeft de meeste kans om een geheime crush te hebben vanavond?","Wie zou het snelst een hele pizza in z’n eentje opeten?","Wie is het meest dramatisch als er iets misgaat?","Wie zou het eerst een spontane vakantie boeken zonder plan?","Wie heeft de beste pokerface tijdens een spelletje?"];
 
@@ -460,8 +500,12 @@ window.roomEngine = {
       await this.publishPlayers();
     } else {
       await this.waitForHostSession();
+      return;
     }
+    await this.startListening(true);
+  },
 
+  async startListening(isHost) {
     this.connected = true;
     window.liveRoom.connected = true;
     await this.poll();
@@ -490,18 +534,18 @@ window.roomEngine = {
 
   async waitForHostSession() {
     const deadline = Date.now() + 15000;
+    const url = this.roomBaseRef + '/session/createdAt.json?auth=' + encodeURIComponent(this.authToken);
     while (Date.now() < deadline) {
-      const response = await roomFetch(this.sessionRef, { cache: 'no-store' }, 7000);
+      const response = await roomFetch(url, { cache: 'no-store' }, 7000);
       if (!response.ok) {
         if (await this.isRemovedMember()) throw new Error('Je bent uit deze kamer verwijderd.');
         const error = await response.json().catch(() => ({}));
         throw new Error(error.error || `Kamer controleren mislukt (${response.status}).`);
       }
-      const session = await response.json();
-      if (session && session.hostId && session.createdAt) return;
+      if (typeof await response.json() === 'number') return;
       await new Promise((resolve) => setTimeout(resolve, 400));
     }
-    throw new Error('Kamercode niet gevonden. Controleer de 4 tekens bij de host.');
+    throw new Error('Kamer niet gevonden. Controleer de code bij de spelleider.');
   },
 
   async write(data, method = 'PATCH') {
@@ -710,10 +754,7 @@ window.roomEngine = {
       if (pendingStage) { pendingStage.dataset.actionPending = 'false'; pendingStage.style.pointerEvents = ''; }
     }
     const playersById = session.players || {};
-    const remotePlayers = Object.keys(playersById).map((id) => {
-      const p = playersById[id];
-      return { name: p.name, avatar: p.avatar || '🦊', score: Number(p.score) || 0, uid: p.uid || id };
-    }).filter((p) => p.name);
+    const remotePlayers = Object.entries(playersById).map(([uid,p]) => roomProfile(p,uid)).filter(Boolean);
 
     if (window.roomSession.isHost) {
       this.applyGuestActions(session);
@@ -731,7 +772,7 @@ window.roomEngine = {
         state.players=state.players.filter(p=>!removedUids.includes(p.uid));rosterChanged=true;
       }
       window.roomSession.joinedGuests=guests;
-      const remoteSpectators = Object.entries(session.spectators || {}).map(([uid,s]) => ({ uid, name:s.name, avatar:s.avatar || '👀' })).filter(s=>s.name && s.uid!==this.authUid);
+      const remoteSpectators = Object.entries(session.spectators || {}).map(([uid,s]) => roomProfile(s,uid)).filter(s=>s && s.uid!==this.authUid);
       window.roomSession.joinedSpectators = remoteSpectators;
       if (rosterChanged) {
         window.Festival?.rosterChanged();
@@ -757,7 +798,7 @@ window.roomEngine = {
     } else {
       window.roomSession.quiz=session.quiz||null;
       window.roomSession.quizVotes=session.quizVotes||{};
-      const sharedPlayers = Array.isArray(session.playersSnapshot) ? session.playersSnapshot : remotePlayers;
+      const sharedPlayers = Array.isArray(session.playersSnapshot) ? session.playersSnapshot.map(p=>roomProfile(p,p?.uid)).filter(Boolean) : remotePlayers;
       if (Array.isArray(session.playersSnapshot) || sharedPlayers.length) state.players = sharedPlayers;
 
       if (typeof session.kahootIndex === 'number' && session.kahootIndex !== window.roomSession.kahootIndex) {
@@ -801,7 +842,7 @@ window.roomEngine = {
         if (state.currentGameId !== 'krokodil' && !window.UPGRADED_GAME_IDS?.includes(state.currentGameId) && !PRIVATE_ROOM_GAME_IDS.includes(state.currentGameId) && !SIMULTANEOUS_QR_GAME_IDS.includes(state.currentGameId)) {
           const stage = document.getElementById('game-stage');
           if (stage && session.stageHtml && this.lastRemoteStageHtml !== session.stageHtml) {
-            stage.innerHTML = session.stageHtml;
+            showRoomSnapshot(stage, session.stageHtml);
             this.lastRemoteStageHtml = session.stageHtml;
           }
           if (['thirtySeconds', 'charades', 'verbodenWoord'].includes(state.currentGameId)) applyRoomPrivatePrompt(session.privateGameData, session.privatePromptVersion);
@@ -844,8 +885,7 @@ window.roomEngine = {
     const url = `${this.roomBaseRef}/session/${collection}/${encodeURIComponent(this.authUid)}.json?auth=${encodeURIComponent(this.authToken)}`;
     const response = await roomFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: this.authUid, name: name.trim(), avatar: avatar || '🦁', ...(participates ? { score: 0 } : {}), joinedAt: Date.now() }) }, 10000);
     if (!response.ok) throw new Error('Deelnemen aan de kamer is niet gelukt.');
-    this.connected = true;
-    window.liveRoom.connected = true;
+    await this.startListening(false);
   },
 
   async publishGame() {
@@ -1180,6 +1220,10 @@ function roomStageSnapshot() {
     element.innerHTML = '<div style="padding:14px;text-align:center;color:#94a3b8;font-weight:800;">🔒 Privé voor de speler aan de beurt</div>';
   });
   if (state.currentGameId === 'rumikub') clone.querySelector('[data-tafelruzie-play]')?.removeAttribute('disabled');
+  clone.querySelectorAll('[onclick]').forEach(node => {
+    node.dataset.roomClick = 'true';
+    node.removeAttribute('onclick');
+  });
   return clone.innerHTML;
 }
 
@@ -1188,7 +1232,7 @@ function applyPestenPrivateHand(privateData) {
   if (!box || privateData?.gameId !== 'pesten' || Number(privateData.gameEpoch) !== Number(window.roomEngine.gameEpoch)) return;
   const hand = Array.isArray(privateData.hand) ? privateData.hand : [];
   const isTurn = Number(privateData.turnIndex) === Number(state.turnIndex);
-  box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;overflow:auto;">${hand.map((card, i) => { const playable = Boolean(privateData.playable?.[i]) && isTurn; return `<button type="button" class="mini-card ${card.color}" data-pesten-card="${i}" ${playable ? '' : 'disabled'} style="width:clamp(42px,8vw,60px);height:clamp(62px,11vw,86px);font-size:1.1rem;cursor:${playable ? 'pointer' : 'not-allowed'};opacity:${playable ? 1 : .48};"><span>${card.txt}</span><span style="font-size:1.3rem;">${card.sym}</span></button>`; }).join('')}</div>`;
+  box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;overflow:auto;">${hand.map((card, i) => { const playable = Boolean(privateData.playable?.[i]) && isTurn; return `<button type="button" class="mini-card ${card.color==='red'?'red':'black'}" data-pesten-card="${i}" ${playable ? '' : 'disabled'} style="width:clamp(42px,8vw,60px);height:clamp(62px,11vw,86px);font-size:1.1rem;cursor:${playable ? 'pointer' : 'not-allowed'};opacity:${playable ? 1 : .48};"><span>${partyText(card.txt)}</span><span style="font-size:1.3rem;">${partyText(card.sym)}</span></button>`; }).join('')}</div>`;
 }
 
 function applyTafelruziePrivateRack(privateData) {
@@ -1214,8 +1258,8 @@ function applyTafelruziePrivateRack(privateData) {
 
 window.createRoomAsHost = function() {
   const name = (document.getElementById('host-room-name')?.value || '').trim();
-  if (!name) {
-    showToast('⚠️ Vul eerst jouw naam in.');
+  if (!validPlayerName(name)) {
+    showToast('Kies een bijnaam van maximaal 16 tekens zonder speciale tekens.');
     document.getElementById('host-room-name')?.focus();
     return;
   }
@@ -1225,7 +1269,7 @@ window.createRoomAsHost = function() {
   window.roomSession.isHost = true;
   state.players = window.roomSession.hostParticipates ? [{ name, avatar: '🦁', score: 0 }] : [];
   state.turnIndex = 0;
-  window.liveRoom.code = Math.random().toString(36).substring(2, 6).toUpperCase();
+  window.liveRoom.code = newRoomCode();
   const setup = document.getElementById('host-room-setup');
   if (setup) setup.style.display = 'none';
   window.openQrModal();
@@ -1263,8 +1307,9 @@ window.openQrModal = function() {
   if (isGuest) {
     if (roleBadge) roleBadge.textContent = `${window.roomSession.myParticipates === false ? '👀 Kijkt mee als' : '🎮 Speelt mee als'} ${window.roomSession.myAvatar} ${window.roomSession.myPlayerName}`;
     if (qrBox) qrBox.parentElement.style.display = 'inline-block';
-    const guestBase = new URL('./', window.location.href).href;
-    drawRealQrToCanvas(null, guestBase + '?r=' + encodeURIComponent(window.liveRoom.code));
+    const link = roomJoinLink(window.liveRoom.code);
+    if (link) drawRealQrToCanvas(null, link);
+    else if (qrBox) qrBox.parentElement.style.display = 'none';
     if (joinBox) joinBox.style.display = 'none';
     if (joinPlayersBox) joinPlayersBox.style.display = 'none';
     document.getElementById('qr-join-url').textContent = `Kamer ${window.liveRoom.code}`;
@@ -1280,20 +1325,18 @@ window.openQrModal = function() {
   if (joinBox) joinBox.style.display = 'block';
   if (joinPlayersBox) joinPlayersBox.style.display = 'block';
   if (leaveBtn) leaveBtn.style.display = window.roomEngine.connected ? 'block' : 'none';
-  const code = window.liveRoom.code || Math.random().toString(36).substring(2, 6).toUpperCase();
+  const code = window.liveRoom.code || newRoomCode();
   window.liveRoom.code = code;
   window.roomSession.isHost = true;
 
-  const baseUrl = window.location.protocol === 'https:' || window.location.protocol === 'http:'
-    ? new URL('./', window.location.href).href
-    : 'https://do525.github.io/Are-you-ready/';
-  const joinUrl = `${baseUrl}?r=${code}`;
+  const joinUrl = roomJoinLink(code);
 
   const canvas = document.getElementById('dynamic-qr-canvas');
   const urlEl = document.getElementById('qr-join-url');
   const statusEl = document.getElementById('qr-connection-status');
 
-  drawRealQrToCanvas(canvas, joinUrl);
+  if (joinUrl) drawRealQrToCanvas(canvas, joinUrl);
+  else if (qrBox) qrBox.parentElement.style.display = 'none';
   if (urlEl) urlEl.textContent = `Kamercode: ${code}`;
   if (statusEl) statusEl.textContent = window.roomEngine.connected ? `✅ Kamer ${code} is live!` : '⏳ Verbinding maken met de kamer...';
 
@@ -1338,7 +1381,15 @@ window.leaveRoomFromDevice = async function(roomAlreadyClosed = false) {
   try {
     if (!roomAlreadyClosed && window.roomEngine.sessionRef) {
       if (wasHost) {
-        const response = await roomFetch(window.roomEngine.sessionRef, { method: 'DELETE', cache: 'no-store' }, 10000);
+        const room = window.roomEngine;
+        await room.authenticate();
+        const endpoint = room.roomBaseRef + '.json?auth=' + encodeURIComponent(room.authToken);
+        let response = await roomFetch(endpoint, {method:'DELETE', cache:'no-store'}, 10000);
+        // Compatibiliteit met een nog niet bijgewerkte Firebase-regelset.
+        if ([401,403].includes(response.status)) {
+          response = await roomFetch(room.sessionRef, {method:'DELETE', cache:'no-store'}, 10000);
+          if (response.ok) showToast('Sessie gesloten. Controleer de opruimregels van de database.');
+        }
         if (!response.ok) throw new Error(`Firebase fout (${response.status}).`);
       } else {
         const collection = window.roomSession.myParticipates ? 'players' : 'spectators';
@@ -1502,8 +1553,8 @@ window.confirmGuestJoinProfile = async function() {
   const avatar = window.roomSession.myAvatar;
   const participates = document.querySelector('input[name="guest-room-role"]:checked')?.value !== 'spectator';
 
-  if (!code || !/^[A-Z0-9]{4}$/.test(code)) { showToast('⚠️ Ongeldige kamercode.'); return; }
-  if (!name) { showToast('⚠️ Vul eerst jouw naam in!'); if (nameInp) nameInp.focus(); return; }
+  if (!code || !ROOM_CODE.test(code)) { showToast('⚠️ Ongeldige kamercode.'); return; }
+  if (!validPlayerName(name)) { showToast('Kies een bijnaam van maximaal 16 tekens zonder speciale tekens.'); nameInp?.focus(); return; }
   if (!avatar) { showToast('⚠️ Kies eerst 1 icoon!'); return; }
 
   const btn = document.getElementById('confirm-guest-join-btn');
@@ -1539,8 +1590,8 @@ window.confirmGuestJoinProfile = async function() {
 
 window.joinRoomByCode = function() {
   const code = (document.getElementById('join-room-code-input')?.value || '').trim().toUpperCase();
-  if (!/^[A-Z0-9]{4}$/.test(code)) {
-    showToast('⚠️ Vul een geldige kamercode van 4 tekens in.');
+  if (!ROOM_CODE.test(code)) {
+    showToast('Vul de code van je spelleider in.');
     return;
   }
   openGuestJoinProfileModal(code);
@@ -1692,7 +1743,7 @@ if (!window.__roomActionRelayInstalled) {
     if (state.currentGameId === 'wieBenIk' && currentPlayer()?.uid !== window.roomEngine.authUid) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); return;
     }
-    const control = event.target.closest('button,[onclick],a,[role="button"]') || event.target;
+    const control = event.target.closest('button,[data-room-click],[onclick],a,[role="button"]') || event.target;
     const path = [];
     let node = control;
     while (node && node !== stage) {
@@ -1952,7 +2003,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try {
     const params = new URLSearchParams(window.location.search || '');
     const code = (params.get('r') || '').trim().toUpperCase();
-    if (/^[A-Z0-9]{4}$/.test(code)) {
+    if (ROOM_CODE.test(code)) {
       window.roomSession.isHost = false;
       openGuestJoinProfileModal(code);
     }

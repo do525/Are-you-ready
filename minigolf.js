@@ -64,7 +64,8 @@
       if(d.flight){
         let frame;const begin=performance.now(),pts=d.flight.points;
         const animate=now=>{
-          const i=Math.min(pts.length-1,Math.floor((now-begin)/8));
+          // Het eerste animatieframe kan al vóór deze slag zijn begonnen.
+          const i=Math.max(0,Math.min(pts.length-1,Math.floor((now-begin)/8)));
           ball.setAttribute('transform',`translate(${pts[i].join(' ')})`);
           if(i<pts.length-1)frame=requestAnimationFrame(animate);
           else if(host())advance('land');

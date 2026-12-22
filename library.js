@@ -63,6 +63,7 @@
   </svg>`;
   const featured=['tekenen','minigolf','tijdbom','zeeslag','wieZou','tekenketting','tweeWaarheden','plinko','kwartet','emojiQuiz','geheimeMissie','rangschik','wieSchreef','domino','dammen'];
   const catalog=[...featured.map(id=>GAMES.find(g=>g.id===id)),...GAMES.filter(g=>!g.fresh)];
+  const aliases={thirtySeconds:'30 seconds',memory:'memory',picolo:'picolo'};
   const luckIds=[...Object.keys(GOKSPELLEN),'kopOfMunt','mexen','hogerLager'];
   const tags=[
     ['all','Alle spellen'],['fav','Favorieten'],['new','Nieuw'],
@@ -176,7 +177,7 @@
   function refresh(reset=true){
     const query=fold($('library-search').value);
     const choices=active==='luck'?luckIds.map(id=>GAMES.find(g=>g.id===id)):catalog.filter(matches);
-    const list=choices.filter(g=>fold(g.title+' '+g.badge+(GOKSPELLEN[g.id]?' gokspellen':'')).includes(query));
+    const list=choices.filter(g=>fold(g.title+' '+g.badge+' '+(aliases[g.id]||'')+(GOKSPELLEN[g.id]?' gokspellen':'')).includes(query));
     $('library-count').textContent=list.length+' '+(list.length===1?'spel':'spellen');
     const grid=$('carousel-track');
     const oldTop=grid.scrollTop;

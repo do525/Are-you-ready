@@ -5,16 +5,54 @@
     "rooms": {
       "$roomCode": {
         "session": {
-          ".read": "auth != null && !data.child('removedMembers').child(auth.uid).exists()",
+          ".read": "auth != null && (!data.exists() || (data.child('hostUid').val() === auth.uid || ((data.child('players').child(auth.uid).exists() || data.child('spectators').child(auth.uid).exists()) && !data.child('removedMembers').child(auth.uid).exists())))",
           ".write": "auth != null && ((data.exists() && auth.uid === data.child('hostUid').val()) || (!data.exists() && auth.uid === newData.child('hostUid').val()))",
           "players": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!root.child('rooms').child($roomCode).child('session').child('removedMembers').child(auth.uid).exists() && newData.child('uid').val() === auth.uid && newData.child('name').isString()))"
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($roomCode).child('session').child('hostUid').exists() && !root.child('rooms').child($roomCode).child('session').child('removedMembers').child(auth.uid).exists() && newData.child('uid').val() === auth.uid && newData.child('name').isString()))",
+              ".validate": "newData.hasChildren(['uid','name','avatar','joinedAt']) && newData.child('uid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 16 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 16 && newData.child('joinedAt').isNumber()",
+              "uid": {
+                ".validate": true
+              },
+              "name": {
+                ".validate": true
+              },
+              "avatar": {
+                ".validate": true
+              },
+              "joinedAt": {
+                ".validate": true
+              },
+              "score": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val())"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           },
           "spectators": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!root.child('rooms').child($roomCode).child('session').child('removedMembers').child(auth.uid).exists() && newData.child('uid').val() === auth.uid && newData.child('name').isString()))"
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($roomCode).child('session').child('hostUid').exists() && !root.child('rooms').child($roomCode).child('session').child('removedMembers').child(auth.uid).exists() && newData.child('uid').val() === auth.uid && newData.child('name').isString()))",
+              ".validate": "newData.hasChildren(['uid','name','avatar','joinedAt']) && newData.child('uid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 16 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 16 && newData.child('joinedAt').isNumber()",
+              "uid": {
+                ".validate": true
+              },
+              "name": {
+                ".validate": true
+              },
+              "avatar": {
+                ".validate": true
+              },
+              "joinedAt": {
+                ".validate": true
+              },
+              "score": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val())"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           },
           "actions": {
@@ -44,6 +82,9 @@
             "$uid": {
               ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('session').child('gameId').val() === 'kahoot' && root.child('rooms').child($roomCode).child('session').child('players').child(auth.uid).exists() && root.child('rooms').child($roomCode).child('session').child('quiz').child('phase').val() === 'question' && newData.child('round').val() === root.child('rooms').child($roomCode).child('session').child('quiz').child('round').val() && (!data.exists() || data.child('round').val() !== newData.child('round').val()) && (newData.child('choice').val() === 0 || newData.child('choice').val() === 1 || newData.child('choice').val() === 2 || newData.child('choice').val() === 3)"
             }
+          },
+          "createdAt": {
+            ".read": "auth != null"
           }
         },
         "kartRace": {
@@ -58,40 +99,11 @@
         },
         "privateHands": {
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid",
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('session').child('players').child($uid).exists() && !root.child('rooms').child($roomCode).child('session').child('removedMembers').child($uid).exists()",
             ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()"
           }
         },
-        "joins": {
-          "$uid": {
-            ".read": "auth != null",
-            ".write": "auth != null && auth.uid === $uid"
-          }
-        },
-        "presence": {
-          ".read": "auth != null",
-          "$uid": {
-            ".write": "auth != null && auth.uid === $uid"
-          }
-        },
-        "participants": {
-          ".read": "auth != null",
-          "$uid": {
-            ".write": "auth != null && auth.uid === $uid"
-          }
-        },
-        "lastJoin": {
-          ".read": "auth != null",
-          ".write": "auth != null && newData.child('uid').val() === auth.uid"
-        },
-        "state": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()"
-        },
-        "events": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('session').child('hostUid').val()"
-        }
+        ".write": "auth != null && !newData.exists() && auth.uid === data.child('session').child('hostUid').val()"
       }
     }
   }

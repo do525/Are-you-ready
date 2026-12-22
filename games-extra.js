@@ -464,7 +464,7 @@ function renderPicolo() {
   const card = d.currentCard;
   const modeNames = { mix: '🎲 Mix', warm: '🌤️ Warming-up', party: '🎉 Feest', spicy: '🌶️ Stout', wild: '🤪 Gek' };
   const modes = Object.entries(modeNames).map(([id, label]) => `<button class="preset-chip" style="padding:6px 9px;${d.mode === id ? 'border-color:#00e676;color:#00e676;background:rgba(0,230,118,.12);' : ''}" onclick="window.extraPicoloAction('mode','${id}')">${label}</button>`).join('');
-  const promptType = { all: 'IEDEREEN', pick: 'KIES IEMAND', vote: 'STEMRONDE', question: 'VRAAG', mini: 'MINI-GAME', rule: 'NIEUW VIRUS' }[card.type] || 'PICOLO';
+  const promptType = { all: 'IEDEREEN', pick: 'KIES IEMAND', vote: 'STEMRONDE', question: 'VRAAG', mini: 'MINI-GAME', rule: 'NIEUW VIRUS' }[card.type] || 'FEESTSTAPEL';
   const resolved = d.resolved;
   let choiceHtml = '';
   if (!resolved && ['pick', 'vote'].includes(card.type)) {
@@ -476,7 +476,7 @@ function renderPicolo() {
     ? `<button class="primary-btn green" onclick="window.extraPicoloAction('rule')">Activeer virus 🦠</button>`
     : ((resolved || card.type === 'all' || card.type === 'question' || card.type === 'mini')
       ? `<button class="primary-btn green" onclick="window.extraPicoloAction('next')">Volgende kaart →</button>` : '');
-  extraRenderStage(`<div class="turn-pill"><span>🎉</span><span>Picolo • Kaart ${d.roundNo}</span><span>Beurt: <strong>${extraEscape(actor.avatar)} ${extraEscape(actor.name)}</strong></span></div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">${modes}</div><div class="prompt-card" style="margin:auto;text-align:center;border-color:rgba(0,230,118,.45);"><div style="font-size:2.7rem;">${card.type === 'rule' ? '🦠' : (card.type === 'vote' ? '🗳️' : (card.type === 'mini' ? '⚡' : '🍻'))}</div><div class="prompt-category" style="color:#00e676;">${promptType} • ${modeNames[card.mode]}</div><div class="prompt-text" style="font-size:1rem;">${extraEscape(card.prompt)}</div>${resolved ? `<div class="prompt-category" style="color:var(--neon-yellow);">${extraEscape(d.message)}</div>` : ''}${choiceHtml}${brokenRule}${nextButton}</div>${ruleHtml}`);
+  extraRenderStage(`<div class="turn-pill"><span>🎉</span><span>Feeststapel • Kaart ${d.roundNo}</span><span>Beurt: <strong>${extraEscape(actor.avatar)} ${extraEscape(actor.name)}</strong></span></div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">${modes}</div><div class="prompt-card" style="margin:auto;text-align:center;border-color:rgba(0,230,118,.45);"><div style="font-size:2.7rem;">${card.type === 'rule' ? '🦠' : (card.type === 'vote' ? '🗳️' : (card.type === 'mini' ? '⚡' : '🍻'))}</div><div class="prompt-category" style="color:#00e676;">${promptType} • ${modeNames[card.mode]}</div><div class="prompt-text" style="font-size:1rem;">${extraEscape(card.prompt)}</div>${resolved ? `<div class="prompt-category" style="color:var(--neon-yellow);">${extraEscape(d.message)}</div>` : ''}${choiceHtml}${brokenRule}${nextButton}</div>${ruleHtml}`);
 }
 
 function drawPicoloCard(data) {
@@ -498,7 +498,7 @@ function drawPicoloCard(data) {
 }
 
 function initPicolo() {
-  if (state.players.length < 2) { extraRenderStage('<div class="prompt-card"><div class="prompt-text">Picolo heeft minstens 2 spelers nodig.</div></div>'); return; }
+  if (state.players.length < 2) { extraRenderStage('<div class="prompt-card"><div class="prompt-text">Feeststapel heeft minstens 2 spelers nodig.</div></div>'); return; }
   extraGameData = { gameId: 'picolo', currentIdx: 0, actorIndex: 0, roundNo: 1, mode: 'mix', deck: EXTRA_PICOLO_CARDS.map((_, i) => i).sort(() => Math.random() - 0.5), currentCard: null, activeRules: [], resolved: false, message: '', stepNo: 0 };
   drawPicoloCard(extraGameData);
   extraRevealKey = ''; extraRenderedKey = ''; extraSelectedCards = [];
