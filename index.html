@@ -2,53 +2,58 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ARE YOU READY? — De Ultieme Party Game</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261228-1" />
+  <meta name="theme-color" content="#100e25" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Are You Ready? – 61 partyspellen voor je groep</title>
+  <meta name="description" content="Kies uit 61 partyspellen, van Paardenrace en Vraag Maar Raak! tot minigolf. Speel samen op één scherm of koppel je telefoons via QR. Voor volwassenen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nl_NL" />
+  <meta property="og:title" content="Are You Ready? – 61 partyspellen" />
+  <meta property="og:description" content="Eén scherm op tafel of ieder een eigen telefoon. Kies je spel en daag je vrienden uit!" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/ready.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css?v=rc1" />
   <link rel="stylesheet" href="game-upgrades.css?v=20261227-3" />
   <link rel="stylesheet" href="gokspellen.css?v=20261228-1" />
   <link rel="stylesheet" href="responsive.css?v=20261228-1" />
   <link rel="stylesheet" href="festival.css?v=20261228-1" />
+  <link rel="stylesheet" href="release.css?v=1" />
+  <link rel="stylesheet" href="classic-theme.css?v=1" />
 </head>
 <body>
 <div id="app">
   <!-- SCHERM 1: SPLASH -->
-  <section id="splash-screen" class="screen active" onclick="window.enterHub();">
-    <div class="splash-word-row">
-      <span class="splash-char" style="color:#00f5d4;text-shadow:0 0 24px rgba(0,245,212,0.75);--d:0s;--r:-4deg;">A</span>
-      <span class="splash-char" style="color:#ff2a85;text-shadow:0 0 24px rgba(255,42,133,0.75);--d:0.1s;--r:2deg;">R</span>
-      <span class="splash-char" style="color:#fee440;text-shadow:0 0 24px rgba(254,228,64,0.75);--d:0.2s;--r:-2deg;">E</span>
-      <span style="width:14px;"></span>
-      <span class="splash-char" style="color:#9d4edd;text-shadow:0 0 24px rgba(157,78,221,0.75);--d:0.3s;--r:3deg;">Y</span>
-      <span class="splash-char" style="color:#ff6b35;text-shadow:0 0 24px rgba(255,107,53,0.75);--d:0.4s;--r:-3deg;">O</span>
-      <span class="splash-char" style="color:#00e676;text-shadow:0 0 24px rgba(0,230,118,0.75);--d:0.5s;--r:4deg;">U</span>
+  <section id="splash-screen" class="screen active" aria-label="Start">
+    <div class="ready-intro">
+      <div class="ready-art" aria-hidden="true">
+        <img src="assets/party.svg" width="420" height="200" alt="">
+        <img class="ready-die" src="assets/ready.svg" width="128" height="128" alt="">
+      </div>
+      <div class="ready-content">
+        <h1 class="ready-title" aria-label="Are You Ready?"><span>ARE YOU</span><strong>READY<b>?</b></strong></h1>
+        <p class="ready-copy"><span id="ready-count">61</span> spellen voor je hele groep</p>
+        <div class="ready-actions">
+          <button type="button" class="ready-play" id="ready-play">Kies een spel <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          <button type="button" id="ready-join"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6v6zm12 0V3h6v6zM3 21v-6h6v6zm12-6h1v1h-1zm5 0h1v6h-3m-3 0h-1v-1"/></svg> Meedoen met code</button>
+        </div>
+      </div>
     </div>
-    <div class="splash-word-row" style="margin-top:4px;">
-      <span class="splash-char" style="color:#00f5d4;text-shadow:0 0 24px rgba(0,245,212,0.75);--d:0.15s;--r:-3deg;">R</span>
-      <span class="splash-char" style="color:#ff2a85;text-shadow:0 0 24px rgba(255,42,133,0.75);--d:0.25s;--r:2deg;">E</span>
-      <span class="splash-char" style="color:#fee440;text-shadow:0 0 24px rgba(254,228,64,0.75);--d:0.35s;--r:-4deg;">A</span>
-      <span class="splash-char" style="color:#9d4edd;text-shadow:0 0 24px rgba(157,78,221,0.75);--d:0.45s;--r:2deg;">D</span>
-      <span class="splash-char" style="color:#ff6b35;text-shadow:0 0 24px rgba(255,107,53,0.75);--d:0.55s;--r:-3deg;">Y</span>
-      <span class="splash-char" style="color:#00e676;text-shadow:0 0 24px rgba(0,230,118,0.75);--d:0.65s;--r:6deg;">?</span>
-    </div>
-
-    <div class="splash-tap-hint">TIK ERGENS OM TE STARTEN</div>
+    <footer class="ready-foot"><span>18+</span><button type="button" data-about>Spelinfo &amp; privacy</button></footer>
+    <noscript>Schakel JavaScript in om de spellen te spelen.</noscript>
   </section>
 
   <!-- SCHERM 2: GAME HUB -->
   <section id="hub-screen" class="screen">
     <div class="top-bar">
-      <div id="btn-home" class="brand-mini" onclick="window.showScreen('splash-screen')">ARE YOU READY?</div>
+      <button id="btn-home" class="brand-mini" type="button" aria-label="Terug naar start" onclick="window.showScreen('splash-screen')"><img src="assets/ready.svg" alt="" width="32" height="32"> ARE YOU READY?</button>
       <div class="top-actions">
         <button id="global-mode-toggle-btn" class="icon-pill" type="button" onclick="event.stopPropagation();window.toggleGlobalGameMode();" style="border-color:var(--neon-cyan);color:var(--neon-cyan);">🏆 Normale Modus</button>
 
-        <button id="sound-toggle-btn" class="icon-pill" type="button" onclick="event.stopPropagation();window.toggleSoundMute(this);">🔊</button>
+        <button id="sound-toggle-btn" aria-label="Geluid" aria-pressed="true" class="icon-pill" type="button" onclick="event.stopPropagation();window.toggleSoundMute(this);">🔊</button>
         <div class="hub-people">
           <button id="qr-status-btn" class="icon-pill" type="button" onclick="event.stopPropagation();window.openQrModal();">📱 QR Koppel</button>
           <button id="players-btn" class="icon-pill" type="button" aria-haspopup="dialog" aria-controls="players-modal">👥 Spelers</button>
@@ -278,11 +283,12 @@
       <div style="font-family:'Fredoka',sans-serif;font-size:1.25rem;color:var(--neon-cyan);">📱 Meer Telefoons Koppelen</div>
       <button id="close-qr-btn" class="icon-pill" type="button" onclick="window.closeQrModal()">✕</button>
     </div>
+    <p class="qr-info">Gebruik een bijnaam. Deel de code alleen met je groep. <button data-about type="button">Privacy</button></p>
     <div id="qr-role-badge" style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:0.74rem;font-weight:900;background:rgba(0,245,212,0.16);color:#00f5d4;border:1px solid rgba(0,245,212,0.45);margin-bottom:6px;">👑 Jij bent Spelleider (Host)</div>
     <div id="host-room-setup" style="display:none;width:100%;margin:8px 0 12px;padding:14px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(0,245,212,.32);border-radius:16px;">
       <div style="font-family:'Fredoka',sans-serif;color:var(--neon-cyan);font-size:1.05rem;margin-bottom:8px;">🏠 Nieuwe kamer maken</div>
       <label for="host-room-name" style="display:block;font-size:.78rem;font-weight:900;margin-bottom:5px;">Jouw naam</label>
-      <input id="host-room-name" class="text-input" type="text" maxlength="16" autocomplete="name" placeholder="Typ je naam" style="width:100%;margin-bottom:9px;" />
+      <input id="host-room-name" class="text-input" type="text" maxlength="16" autocomplete="nickname" placeholder="Kies je bijnaam" style="width:100%;margin-bottom:9px;" />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <label class="room-role-option"><input type="radio" name="host-room-role" value="player" checked /> 🎮 Ik speel mee</label>
         <label class="room-role-option"><input type="radio" name="host-room-role" value="spectator" /> 👀 Ik kijk alleen</label>
@@ -295,10 +301,10 @@
     <div id="qr-join-url" style="font-size:0.82rem;color:#00f5d4;word-break:break-all;margin-bottom:6px;font-weight:900;"></div>
     <div id="qr-connection-status" role="status" style="font-size:0.76rem;color:#facc15;margin-bottom:10px;font-weight:800;"></div>
     <div id="qr-join-box" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px;margin-bottom:10px;text-align:left;">
-      <div style="font-weight:900;color:#fee440;margin-bottom:5px;">🔢 Of join een bestaande kamer</div>
-      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de 4 tekens van de kamercode in. Daarna kies je jouw eigen naam en 1 icoon.</p>
+      <div style="font-weight:900;color:#fee440;margin-bottom:5px;">🔢 Meedoen met een code</div>
+      <p style="font-size:0.73rem;color:var(--text-muted);margin:0 0 7px;">Vul de kamercode in en kies je bijnaam en icoon.</p>
       <div style="display:flex;gap:6px;">
-        <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="CODE" style="padding:7px 10px;font-size:0.9rem;text-transform:uppercase;letter-spacing:2px;" onkeydown="if(event.key==='Enter')window.joinRoomByCode()" />
+        <input id="join-room-code-input" class="text-input" type="text" inputmode="text" autocomplete="off" maxlength="6" placeholder="CODE" aria-label="Kamercode" style="padding:7px 10px;font-size:0.9rem;text-transform:uppercase;letter-spacing:2px;" onkeydown="if(event.key==='Enter')window.joinRoomByCode()" />
         <button type="button" class="add-btn" style="font-size:0.82rem;padding:0 14px;white-space:nowrap;" onclick="window.joinRoomByCode()">Deelnemen</button>
       </div>
     </div>
@@ -315,18 +321,19 @@
 <div id="guest-join-profile-modal" class="modal-backdrop">
   <div class="modal-card" style="text-align:center;" onclick="event.stopPropagation();">
     <div style="font-family:'Fredoka',sans-serif;font-size:1.35rem;color:var(--neon-cyan);margin-bottom:4px;">
-      📱 Kamer <span id="guest-join-room-label" style="color:var(--neon-yellow);">----</span> Joinen
+      📱 Meedoen met kamer <span id="guest-join-room-label" style="color:var(--neon-yellow);">------</span>
     </div>
     <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
-      Kies of je wilt meespelen of alleen op dit apparaat wilt meekijken.
+      Kies een bijnaam en speel mee of kijk toe. Voor volwassenen (18+).
     </p>
+    <p class="qr-info">Deze kamer gebruikt Firebase. <button data-about type="button">Spelinfo &amp; privacy</button></p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;text-align:left;">
       <label class="room-role-option"><input type="radio" name="guest-room-role" value="player" checked onchange="window.syncGuestRoomRoleButton()" /> 🎮 Ik speel mee</label>
       <label class="room-role-option"><input type="radio" name="guest-room-role" value="spectator" onchange="window.syncGuestRoomRoleButton()" /> 👀 Ik kijk alleen</label>
     </div>
     <div style="margin-bottom:10px;text-align:left;">
       <label style="font-size:0.72rem;font-weight:900;color:var(--neon-yellow);text-transform:uppercase;display:block;margin-bottom:4px;">Jouw Naam</label>
-      <input id="guest-join-name-input" class="text-input" type="text" maxlength="16" placeholder="Typ je naam..." style="width:100%;" onkeydown="if(event.key==='Enter')window.confirmGuestJoinProfile()" />
+      <input id="guest-join-name-input" class="text-input" type="text" maxlength="16" placeholder="Kies je bijnaam" aria-label="Bijnaam" style="width:100%;" onkeydown="if(event.key==='Enter')window.confirmGuestJoinProfile()" />
     </div>
     <div style="margin-bottom:14px;text-align:left;">
       <label style="font-size:0.72rem;font-weight:900;color:var(--neon-cyan);text-transform:uppercase;display:block;margin-bottom:6px;">
@@ -337,6 +344,7 @@
     <button id="confirm-guest-join-btn" type="button" class="primary-btn green" onclick="window.confirmGuestJoinProfile()">
       Meedoen met spel 🚀
     </button>
+    <button id="cancel-guest-join" type="button" class="sub-btn">Annuleren</button>
   </div>
 </div>
 
@@ -410,40 +418,62 @@
   </div>
 </div>
 
-<div id="toast"></div>
+<dialog id="about" aria-labelledby="about-title">
+  <header><h2 id="about-title">Spelinfo &amp; privacy</h2><form method="dialog"><button class="icon-pill" aria-label="Sluiten" autofocus>✕</button></form></header>
+  <div class="about-scroll">
+    <h3>Samen spelen</h3>
+    <p>Gebruik <b>Spelers</b> om op één scherm te spelen. Bij <b>QR Koppel</b> kun je een kamer maken of de code van je vrienden invoeren. Voor een kamer heb je internet nodig.</p>
+    <h3>Jij kiest je grens</h3>
+    <p>Voor volwassenen (18+). Sommige vragen gaan over seks of andere persoonlijke onderwerpen. Kies samen de thema’s. Je mag altijd passen, zonder uitleg of straf. Speel om punten of gebruik een alcoholvrij drankje. Geen geld of prijzen.</p>
+    <h3>Op dit apparaat</h3>
+    <p>Je favorieten blijven in deze browser staan. Lokale spelers en scores blijven tijdens deze sessie in het spel. De game gebruikt geen advertentietrackers. Je kunt de opgeslagen gegevens verwijderen via de site-instellingen van je browser.</p>
+    <h3>In een QR-kamer</h3>
+    <p>Voor de koppeling gebruiken we Firebase van Google. Deze browser bewaart een anonieme aanmelding. Een kamercode geeft toegang tot de kamer. Deel de code alleen met je groep en gebruik een bijnaam.</p>
+    <p>Voor het spel gaan onder meer je spelersnummer, bijnaam, icoon, antwoorden, tekeningen, spelstand en acties naar Firebase. De spelleider en andere deelnemers kunnen gedeelde inhoud zien. Een anoniem antwoord kan herkenbaar zijn. Deel geen gevoelige informatie.</p>
+    <p>Sluit de kamer als spelleider via <b>Kamer verlaten</b>. Alleen het venster sluiten wist de gegevens op de server niet. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Privacy bij Firebase</a></p>
+    <section id="publisher" hidden><h3>Contact en privacyvragen</h3><p></p></section>
+    <details><summary>Bronnen en licenties</summary>
+      <p>Lettertypen <a href="assets/fredoka/LICENSE">Fredoka</a> en <a href="assets/nunito/LICENSE">Nunito</a>. Software <a href="LICENSE-three.txt">Three.js</a>, <a href="LICENSE-qrcode.txt">QRCode.js</a> en <a href="assets/dompurify/LICENSE">DOMPurify</a>. <a href="countries-LICENSE.txt">Landengegevens</a>.</p>
+    </details>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="assets/dompurify/purify.min.js"></script>
+<script src="release-config.js?v=1"></script>
 
-<script src="data-basis.js?v=20261228-1"></script>
+<script src="data-basis.js?v=rc1"></script>
 <script src="vmr-grappig.js?v=1797416766566"></script>
 <script src="vmr-normaal.js?v=1797416766566"></script>
-<script src="vmr-spicy.js?v=1797416766566"></script>
-<script src="vmr-extreem.js?v=1797416766566"></script>
+<script src="vmr-spicy.js?v=rc1"></script>
+<script src="vmr-extreem.js?v=rc1"></script>
 <script src="vmr-nooit.js?v=20261224-1"></script>
 <script src="vmr-overig.js?v=1797416766566"></script>
 <script src="vmr-aanvulling.js?v=20261225-2"></script>
 <script src="vmr-themas.js?v=1"></script>
-<script src="truth-or-dare.js?v=1797416478623"></script>
+<script src="truth-or-dare.js?v=rc1"></script>
 <script src="woordspellen.js?v=1797416478623"></script>
 <script src="wie-charades-booimit.js?v=1797416478623"></script>
 <script src="triviant-weetjes.js?v=1797416478623"></script>
-<script src="games-party.js?v=20261227-3"></script>
+<script src="games-party.js?v=rc1"></script>
 <script src="gokspellen.js?v=20261228-1"></script>
 <script src="games-board.js?v=20261227-3"></script>
-<script src="room-sync.js?v=20261228-1"></script>
+<script src="room-sync.js?v=rc1"></script>
 <script src="quiz-themas.js?v=20261225-fix10"></script>
 <script src="quiz-game.js?v=20261225-fix10"></script>
-<script src="games-extra.js?v=20261227-4"></script>
+<script src="games-extra.js?v=rc1"></script>
 <script src="motion-controls.js?v=20261218-2"></script>
 <script src="neon-race-art.js?v=20261226-11"></script>
 <script src="kart-race.js?v=20261226-11"></script>
 <script src="weetjes-bank.js?v=20261226-11"></script>
 <script src="game-upgrades.js?v=20261227-3"></script>
-<script src="game-upgrades-ui.js?v=20261227-3"></script>
-<script src="library.js?v=20261228-1"></script>
+<script src="game-upgrades-ui.js?v=rc1"></script>
+<script src="library.js?v=rc1"></script>
 <script src="festival.js?v=1"></script>
 <script src="festival-party.js?v=1"></script>
 <script src="festival-draw.js?v=1"></script>
 <script src="festival-board.js?v=1"></script>
-<script src="minigolf.js?v=1"></script>
-<script src="app.js?v=20261228-1"></script>
+<script src="minigolf.js?v=rc1"></script>
+<script src="app.js?v=rc1"></script>
+<script src="release.js?v=1"></script>
 </body>
 </html>
