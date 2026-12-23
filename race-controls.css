@@ -1,0 +1,160 @@
+/* No Drink and Drive */
+.nr-driving{display:grid;grid-template-columns:1.9fr 1fr;gap:7px;min-width:0}
+.nr-driving [data-pedals]{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-weight:1000;font-size:clamp(.78rem,2.2vw,1rem);padding:0 3px;border-radius:13px;
+  color:#e0d3f8;border:1px solid #ffffff36;background:#100920;
+}
+.nr-driving [data-pedals] span{display:block;width:29px;height:17px;border-radius:99px;background:#645478;padding:3px}
+.nr-driving [data-pedals] span:after{content:'';display:block;width:11px;height:11px;border-radius:50%;background:white}
+.nr-driving [data-pedals][aria-pressed=true]{color:#79ffda;border-color:#79ffda}
+.nr-driving [data-pedals][aria-pressed=true] span{background:#45f5be}
+.nr-driving [data-pedals][aria-pressed=true] span:after{background:#1b102d;margin-left:auto}
+@media(max-width:760px),(max-height:500px){
+  .nr-driving{gap:4px}
+  .nr-steering button[data-steering]{gap:4px;padding:1px 3px}
+  .nr-driving [data-pedals]{font-size:.8rem;gap:4px}
+}
+@media(max-width:355px),(max-height:350px){
+  .nr-driving [data-pedals],.nr-driving button[data-steering]{font-size:.73rem}
+  .nr-driving [data-pedals] span{width:24px;height:15px}
+  .nr-driving [data-pedals] span:after{width:9px;height:9px}
+}
+.nr-steering{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;
+  background:#100920;border-radius:14px;border:1px solid #ffffff36;
+}
+.nr-steering button{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;border:0;border-radius:10px;background:transparent;
+  font-size:1rem;font-weight:1000;color:#e0d3f8;
+}
+.nr-steering button[aria-pressed=true]{
+  background:linear-gradient(#fff492,#ffcc35);box-shadow:inset 0 -3px #f28a20;color:var(--ink)
+}
+.nr-steering svg{width:24px;height:24px}
+.nr-wrap[data-control=wheel] .kart-steer,.nr-wrap[data-control=arrows] .nr-wheel{display:none}
+.nr-wheel{
+  flex:none;position:relative;width:clamp(96px,15dvh,142px);aspect-ratio:1;cursor:grab;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  border-radius:50%;filter:drop-shadow(0 4px 0 #0c081e) drop-shadow(0 0 7px #9962f688)
+}
+.nr-wheel:focus-visible{outline:2px solid #fff}
+.nr-wheel svg{width:100%;height:100%;display:block;pointer-events:none;transform:rotate(var(--angle,0deg))}
+.nr-wheel.dragging{cursor:grabbing}
+@media(prefers-reduced-motion:no-preference){
+  .nr-wheel:not(.dragging) svg{transition:transform .15s ease-out}
+  .nr-cup i:before{transition:height .1s linear}
+}
+.nr-wrap .kart-controls [data-key]{touch-action:none}
+.nr-wrap .kart-pedals :is([data-key=brake],[data-key=gas]){
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:72px;
+  border-radius:14px 14px 18px 18px;
+}
+.nr-wrap .kart-pedals :is([data-key=brake],[data-key=gas]):before{
+  content:'';width:30px;height:15px;border-radius:3px;
+  background:repeating-linear-gradient(#190b2d8c 0 3px,#ffffff40 3px 4px,transparent 4px 6px)
+}
+.nr-wrap[data-stop=parked] .kart-pedals [data-key=gas]{display:flex}
+.nr-wrap[data-stop=blocked] .kart-pedals [data-key=gas]{display:none}
+.nr-wrap .kart-motion [data-switch]{color:#ffde62}
+.nr-wrap .nr-glass{
+  position:absolute;bottom:12px;left:50%;translate:-50%;z-index:2;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:7px 12px;width:144px;border-radius:18px;border:2px solid #c5f8ff;
+  color:#fff;background:linear-gradient(145deg,#334386,#191237 75%);
+  box-shadow:inset 0 2px #ffffff42,0 4px #130a29,0 0 14px #21dcff4d;
+  font-weight:1000;font-size:1.04rem;line-height:1.1;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.nr-glass b,.nr-glass small{display:block;font-weight:1000}
+.nr-glass small{color:#7df6ff;font-size:.81em;margin-top:3px;font-variant-numeric:tabular-nums}
+.nr-wrap .nr-glass[data-mode=parked]{background:linear-gradient(#fff587,#ffc629);color:#1b1031;border-color:#fff8c6;box-shadow:0 4px #cf641b,0 0 18px #ffdf57b8}
+.nr-glass[data-mode=parked] small{color:#392260}
+.nr-wrap .nr-glass.drinking{translate:-50% 3px;box-shadow:0 1px #cf641b,0 0 18px #ffdf578c}
+.nr-wrap .nr-glass[data-mode=empty]{border-color:#62fad2;color:#86ffdb;cursor:default}
+.nr-glass[data-mode=empty] small{display:none}
+.nr-cup,.nr-cup i{clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);display:block}
+.nr-cup{position:relative;width:30px;height:35px;background:linear-gradient(100deg,#74c5ed,#fff 26%,#b1daff 85%);border-radius:4px}
+.nr-cup i{position:absolute;inset:2px 2px 4px;background:#1a1740}
+.nr-cup i:before{
+  content:'';position:absolute;bottom:0;left:0;width:100%;height:var(--water,100%);
+  border-radius:40% 40% 0 0 / 3px 3px 0 0;
+  box-shadow:inset 0 2px #c2ffff;
+  background:radial-gradient(circle at 65% 35%,#fff 1px,transparent 2px),radial-gradient(circle at 44% 69%,#dbffff 1px,transparent 2px),linear-gradient(#38edff,#0076fa)
+}
+.nr-cup i:after{content:'';position:absolute;left:14%;top:10%;width:13%;height:70%;border-radius:10px;transform:rotate(-5deg);background:#fff9}
+.nr-wrap .nr-speed{font-size:clamp(.94rem,4.8vw,1.6rem);left:2%;padding:7px 8px}
+.nr-wrap .nr-tank{right:2%;width:min(27%,165px)}
+.nr-wrap .nr-hint{max-width:96%;text-align:center;white-space:normal}
+@media(max-width:980px){
+  .nr-wrap .nr-keyhelp{display:none}
+  .nr-wrap .nr-wheel{width:clamp(93px,13.2dvh,122px)}
+  .nr-wrap .kart-controls{padding:0 3%}
+  .nr-wrap .kart-motion{margin:0}
+}
+@media(max-width:760px),(orientation:portrait){
+  .nr-steering button{font-size:.87rem;min-height:32px}
+  .nr-steering svg{width:20px;height:20px}
+  .nr-lobby .nr-showroom{min-height:clamp(140px,21dvh,230px)}
+  .nr-lobby .nr-left{flex:1.12}
+  .nr-lobby .nr-right{flex:1}
+}
+@media(max-height:710px) and (max-width:760px),(max-height:500px){
+  .nr-lobby .nr-showroom{min-height:108px}
+  .nr-steering{padding:2px;border-radius:11px}
+  .nr-steering button{font-size:.81rem;min-height:27px;border-radius:8px}
+  .nr-steering svg{width:17px;height:17px}
+}
+@media(max-width:540px){
+  .nr-wrap .nr-glass{padding:5px 3px;gap:5px;font-size:.86rem;width:33%;border-radius:13px;bottom:9px}
+  .nr-cup{width:23px;height:29px}
+  .nr-wrap .kart-controls{padding:0}
+  .nr-wrap .kart-motion button{font-size:clamp(.65rem,3vw,.79rem);padding:7px 6px}
+  .nr-wrap .kart-pedals [data-key]{min-height:55px}
+  .nr-wrap .kart-pedals :is([data-key=brake],[data-key=gas]){min-height:65px}
+  .nr-wrap .nr-wheel{width:clamp(88px,29vw,122px)}
+  .nr-wrap .nr-speed{font-size:clamp(.82rem,4.25vw,1.21rem)}
+  .nr-wrap .nr-hint{font-size:clamp(.78rem,4.1vw,1.1rem)}
+}
+@media(max-width:360px){
+  .nr-wrap .kart-controls button{font-size:.76rem;min-width:36px;padding:6px 4px}
+  .nr-wrap .kart-steer button{font-size:1.2rem}
+  .nr-wrap .nr-glass{font-size:.74rem;gap:3px}
+  .nr-wrap .kart-motion{gap:3px}
+  .nr-wrap .kart-motion button{padding:6px 4px;font-size:.62rem}
+  .nr-wrap .nr-speed,.nr-wrap .nr-tank{padding:6px}
+}
+@media(max-height:500px){
+  .nr-wrap .nr-wheel{width:clamp(84px,27dvh,114px)}
+  .nr-wrap .nr-speed,.nr-wrap .nr-tank{font-size:.76rem;padding:5px 8px}
+  .nr-wrap[data-control=wheel] .nr-speed{bottom:calc(clamp(84px,27dvh,114px) + 10px)}
+  .nr-wrap .nr-tank{bottom:76px;width:97px}
+  .nr-wrap .nr-glass{bottom:10px;width:106px;font-size:.78rem;padding:4px;gap:5px;border-radius:13px}
+  .nr-wrap .nr-cup{width:22px;height:28px}
+  .nr-wrap .kart-pedals :is([data-key=brake],[data-key=gas]){min-height:54px}
+  .nr-wrap .kart-controls{padding:0 12px}
+  .nr-wrap .kart-motion{width:max-content;max-width:54%}
+  .nr-wrap .kart-motion button{padding:5px;font-size:.68rem}
+  .nr-wrap .nr-hint{top:19%;font-size:.78rem}
+  .nr-wrap .nr-glass{left:max(166px,calc(50% - 130px))}
+}
+@media(max-height:500px) and (max-width:760px){
+  .nr-wrap .kart-controls button{font-size:.82rem;padding:6px;min-width:40px}
+  .nr-wrap .kart-steer button{font-size:1.25rem}
+  .nr-wrap .kart-pedals{gap:5px}
+  .nr-wrap .kart-motion button{font-size:.63rem;padding:5px 3px}
+  .nr-wrap .kart-motion{gap:3px}
+  .nr-wrap .nr-hud{top:8px;left:8px;gap:2px 6px;padding:6px 8px}
+  .nr-wrap .nr-hud span{font-size:.72rem}
+  .nr-wrap .nr-number{font-size:1.04rem}
+  .nr-wrap .kart-pedals [data-key=boost]{font-size:.74rem}
+}
+@media(max-height:640px) and (min-height:501px) and (max-width:760px){
+  .nr-lobby .nr-vehicle .nr-model{width:min(77cqw,82cqh);top:36%;left:56%}
+  .nr-lobby .nr-showroom:after{bottom:29%;left:54%;width:82cqh}
+  .nr-lobby .nr-id{padding:0 4px 3px}
+  .nr-lobby .nr-id .nr-head{width:21px}
+  .nr-lobby .nr-badge strong{font-size:.87rem}
+  .nr-lobby .nr-badge{margin:6px}
+}

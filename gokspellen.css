@@ -1,0 +1,114 @@
+/* De groep kiest hier per ronde een eigen modus. */
+#game-screen:has(.gok) #game-mode-toggle-btn { display:none }
+#game-screen:has(.gok) .top-bar { flex-wrap:wrap }
+#game-stage:has(.gok) { justify-content:flex-start; overflow-y:auto !important; scrollbar-width:thin }
+#game-stage[data-turn-locked=true]:has(.gok) { pointer-events:auto }
+#game-stage[data-turn-locked=true] .gok button:not([data-room-host-only]) { pointer-events:none }
+.gok {
+  display:flex; flex-direction:column; gap:12px; flex:1 0 auto; width:100%;
+  text-align:center; padding:4px 2px 8px; overflow-wrap:anywhere;
+}
+.gok button {
+  font:800 .95rem Nunito,sans-serif; cursor:pointer; color:white; border:1px solid #ffffff30;
+  background:#ffffff0b; min-height:44px; border-radius:14px; transition:transform .15s,background .15s;
+}
+.gok button:focus-visible { outline:3px solid white; outline-offset:2px }
+.gok button:active { transform:scale(.97) }
+.gok h2,.gok h3,.gok .primary-btn { font:700 clamp(1.12rem,5vw,1.45rem) Fredoka,sans-serif }
+.gok h2 { color:var(--accent) }
+.gok-hint { font-size:.88rem; line-height:1.4; font-weight:700; color:#d5d7e8; text-wrap:balance }
+.gok-mode,.gok-options { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px }
+.gok-mode { --accent:#00f5d4; background:#101121; padding:5px; border:1px solid #ffffff29; border-radius:18px }
+.gok-mode button { background:none; border:none; font-size:1.03rem }
+.gok-mode button:last-child { --accent:#ff8bbc }
+.gok button[aria-pressed=true] { color:#0d1020; border-color:var(--accent); background:var(--accent); box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 18%,transparent) }
+@media(hover:hover) {
+  .gok button:enabled:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px #0005 }
+}
+.gok h3,.gok-bet { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.gok header strong,.gok h3 small { font:900 .82rem Nunito,sans-serif; color:#d6dbea; flex-shrink:0; border-radius:20px; padding:6px 10px; background:#ffffff10 }
+.gok-board,.gok-form,.gok-bets { border:1px solid #ffffff24; border-radius:20px; padding:12px; background:#141525 }
+.gok-board {
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 14%,#10101b),#10101b);
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:min-content
+}
+.gok-form { display:grid; gap:10px; text-align:left }
+.gok-stake { font-size:.84rem; font-weight:900; color:var(--accent) }
+.gok-options button { min-width:0; padding:4px 0 }
+.gok-race-options,.gok-lotto-options { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.gok-lotto-options { grid-template-columns:repeat(6,minmax(0,1fr)) }
+.gok-slots-options button { font-size:1.55rem }
+.gok .primary-btn { font-size:1.05rem; padding:12px; border:none; box-shadow:none }
+.gok-bets { padding:3px 12px }
+.gok-bet { font-size:.86rem; padding:9px 0; text-align:left; font-weight:700 }
+.gok-bet + .gok-bet { border-top:1px solid #ffffff1a }
+.gok-bet b { flex-shrink:0; text-align:right; color:#dbddee }
+.gok-bet[data-outcome="1"] b { color:#58f8bf }
+.gok-bet[data-outcome="-1"] b { color:#ff91a8 }
+.gok .race-lanes { background:none; border:none; padding:0 }
+.gok .race-step { animation:none }
+.gok .race-card-show strong { font-size:1.1rem }
+.gok-hand { color:var(--accent); font-weight:900 }
+.gok-cards { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; padding:5px 0 }
+.gok .playing-card { width:68px; height:94px; border-radius:9px; border-width:2px; padding:4px; box-shadow:0 4px 10px #0005; overflow:hidden }
+.gok .playing-card > span:only-child { font-size:2.1rem!important }
+.gok .playing-card-corner { width:19px; font-size:.9rem; white-space:nowrap; overflow-wrap:normal }
+.gok-hand .playing-card:not(:last-child) .bot { visibility:hidden }
+.gok-bet small { display:block; font-size:.85rem; color:#b5bbd6; word-spacing:3px }
+.gok .playing-card-center { font-size:1.5rem }
+.gok-hand .playing-card:not(:first-child) { margin-left:-23px }
+.gok-wheel {
+  position:relative; width:clamp(180px,26dvh,250px); aspect-ratio:1; border-radius:50%;
+  border:5px double #ffc967; box-shadow:0 0 0 3px #8f4d20,0 6px 20px #0008;
+}
+.gok-wheel div,.gok-wheel b,.gok-wheel div::after,.gok-wheel i { position:absolute; inset:0; border-radius:50% }
+.gok-wheel div { transform:rotate(var(--stop)); overflow:hidden }
+.gok-wheel b { inset:0 45%; font-size:clamp(.52rem,1.35dvh,.69rem); padding-top:3px; color:white }
+.gok-wheel div::after {
+  content:""; inset:15%; border:3px double #e6b968;
+  background:radial-gradient(circle,#fff6b8,#ec983a 9%,#5f2d13 10%,#4c2922 13%,#13947c 14%,#064b49 70%);
+}
+.gok-wheel i { width:10px; height:10px; top:-7px; margin:0 auto; background:white; box-shadow:0 1px 5px #0009 }
+.gok-reels,.gok-dice,.gok-cups,.gok-balls { display:flex; justify-content:center; gap:10px; align-items:center; padding:15px 0 }
+.gok-reels span {
+  background:linear-gradient(#c0bbc1,white 25% 75%,#c0bbc1); border-radius:12px; border:3px solid #ffbd62;
+  padding:.3em .16em; font-size:clamp(2rem,10vw,3rem); overflow:hidden
+}
+.gok-reels b { display:block }
+.gok-dice b { display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); gap:8%; padding:8px; width:clamp(48px,18vw,82px); aspect-ratio:1; background:ivory; border-radius:16% }
+.gok-dice b i { background:#21132e; border-radius:50% }
+.gok-cups { padding-top:55px; border-bottom:3px solid #eda673; gap:20px }
+.gok-cups div { position:relative; width:clamp(52px,15vw,80px) }
+.gok-cups b {
+  display:grid; place-items:center; position:relative; aspect-ratio:1; font-size:1.4rem; border-radius:14px 14px 6px 6px;
+  background:linear-gradient(90deg,#912458,#fe6ba4,#bf285b); border-bottom:6px solid #ffbadd;
+  clip-path:polygon(13% 0,87% 0,100% 100%,0 100%)
+}
+.gok-cups .gok-found::before {
+  content:""; position:absolute; bottom:0; left:calc(50% - 13px); width:26px; height:26px; border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,white,gold 35%,#9f4f09 80%)
+}
+.gok-found b { transform:translateY(-38px) }
+.gok-balls b {
+  display:grid; place-items:center; width:clamp(44px,14vw,66px); aspect-ratio:1; border-radius:50%; font:700 1.4rem Fredoka,sans-serif;
+  color:#112139; background:radial-gradient(circle at 35% 20%,white,#72f3e7 45%,#12888f)
+}
+@media (max-height:720px) {
+  .gok { gap:7px }
+  .gok-board,.gok-form { padding:7px; gap:5px }
+  .gok-hint { font-size:.8rem }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gok[data-gok-phase=reveal] .gok-wheel div { animation:gok-spin 2.1s cubic-bezier(.15,.55,.18,1) }
+  .gok[data-gok-phase=reveal] .gok-reels b { animation:gok-reel .18s linear calc(5 + var(--i)) }
+  .gok[data-gok-phase=reveal] .gok-dice b { animation:gok-roll .38s ease 3 }
+  .gok[data-gok-phase=reveal] .gok-balls b { animation:gok-ball .36s ease-out calc(var(--i)*.32s) backwards }
+  .gok[data-gok-phase=reveal] .gok-found b { animation:gok-lift .5s ease .7s backwards }
+  .gok[data-gok-phase=done] .playing-card { animation:gok-deal .35s ease-out }
+}
+@keyframes gok-spin { from { transform:rotate(calc(var(--stop) - 1440deg)) } }
+@keyframes gok-reel { from { transform:translateY(-120%); filter:blur(4px) } to { transform:translateY(120%) } }
+@keyframes gok-roll { 50% { transform:translateY(-16px) rotate(180deg) } to { transform:rotate(360deg) } }
+@keyframes gok-ball { from { transform:scale(.1) translateY(-30px); opacity:0 } }
+@keyframes gok-lift { from { transform:none } }
+@keyframes gok-deal { from { transform:rotateY(90deg) } }

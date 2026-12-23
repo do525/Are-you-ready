@@ -1,0 +1,282 @@
+/* De garage en het circuit gebruiken de volle breedte van het speelveld. */
+#kart-practice[hidden],.nr-wrap [hidden]{display:none!important}
+#kart-practice{width:100%;margin:0;font:1000 clamp(.92rem,2dvh,1.15rem) Nunito,sans-serif;cursor:pointer}
+.spotlight #kart-practice:not([hidden])+#start-game-btn{
+  background:#2b1d44!important;box-shadow:0 4px #0e0920!important;color:#fff4cf!important;
+  border:1px solid #fff6!important;font-size:1rem!important;padding-block:9px!important;min-height:44px
+}
+#game-screen[data-game=kartRace] .sp-side{display:none}
+#game-screen[data-game=kartRace] #game-stage{
+  grid-column:1/-1;width:100%;max-width:1260px;min-height:0;margin-inline:auto;align-items:stretch;justify-content:flex-start
+}
+.nr-wrap{
+  --ink:#130a26;--paper:#fff6e3;--sun:#ffda3e;--pad:clamp(10px,1.65dvh,18px);--gap:clamp(7px,1.6dvh,15px);
+  display:flex;flex-direction:column;flex:1 0 auto;min-width:0;width:100%;position:relative;
+  font:900 1rem/1.18 Nunito,sans-serif;color:var(--paper);text-align:left;
+}
+.nr-wrap :is(button,input){font:inherit;cursor:pointer;color:inherit}
+.nr-wrap button{touch-action:manipulation}
+.nr-wrap :is(button,input):focus-visible{outline:3px solid white;outline-offset:2px}
+.nr-wrap button[disabled]{opacity:.66;cursor:default}
+.nr-wrap :is(h2,h3,p){margin:0}
+.nr-wrap .nr-right h2{line-height:1.18}
+.nr-lobby,.nr-podium{display:grid;grid-template-columns:1.04fr 1fr;width:100%;flex:1;gap:clamp(12px,2vw,26px);min-height:0}
+.nr-left,.nr-right,.nr-results,.nr-live,.nr-foot{min-width:0;display:flex;flex-direction:column;gap:var(--gap);justify-content:center}
+.nr-left,.nr-right,.nr-results,.nr-showroom,.nr-view,.nr-picker{
+  background:linear-gradient(138deg,#3c2254,#170e29 74%);border:1px solid #fff5;
+  box-shadow:inset 0 2px #ffffff18,0 5px #0e0621,0 15px 25px #0e062133;
+  padding:var(--pad);border-radius:24px;
+}
+.nr-showroom{
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;
+  isolation:isolate;overflow:hidden;flex:1;min-height:230px;container-type:size;padding:0;
+  background:var(--place) center 0 / auto 70% no-repeat,#28315a;border:2px solid #fff3cd99;border-radius:17px
+}
+.nr-showroom:before,.nr-showroom:after{content:'';position:absolute;z-index:-1}
+.nr-showroom:before{
+  inset:0;background:linear-gradient(#12133461,transparent 30%,transparent 55%,#3a1c53 70%,#1d1037),
+    url(assets/spotlight/vonken.svg) center/100% 100% no-repeat
+}
+.nr-showroom:after{
+  width:min(88%,121cqh);height:24%;left:50%;bottom:14%;translate:-50% 0;
+  background:radial-gradient(closest-side,#192142,#4b4880 84%,#a7c7ff 87%,#333658 90% 94%,#fdd754 96%,#ff8b21 99%);
+  border-radius:50%;box-shadow:0 5px #693296,0 8px #2e244e,0 16px 27px #09001daf
+}
+.nr-badge{align-self:start;margin:clamp(8px,2.4cqh,18px);z-index:1;display:grid;justify-items:start;gap:4px}
+.nr-badge strong,.nr-wrap h2,.nr-picker h2{
+  color:var(--paper);font:italic 1000 clamp(1.16rem,3.8dvh,2.2rem)/1 Nunito,sans-serif;
+  text-shadow:0 3px #241234,0 4px 8px #24123466;text-transform:uppercase;letter-spacing:-.04em
+}
+.nr-badge strong{font-size:clamp(1.12rem,9cqw,2.45rem);paint-order:stroke fill;-webkit-text-stroke:.08em #30163f;transform:rotate(-3deg)}
+.nr-badge small,.nr-right header span{padding:5px 11px;background:#1a102dd9;border-radius:24px;color:var(--sun);font-weight:1000;white-space:nowrap}
+.nr-vehicle{position:absolute;inset:0;pointer-events:none}
+.nr-model{
+  display:block;position:relative;aspect-ratio:1;background:url(assets/spotlight/karts.webp) 0 var(--vehicle)/400% 600% no-repeat
+}
+.nr-vehicle .nr-model{
+  width:min(99cqw,110cqh);position:absolute;top:44%;left:50%;translate:-51% -50%;
+  filter:drop-shadow(0 10px 5px #200c265e)
+}
+.nr-head{display:block;width:40px;aspect-ratio:1;flex:none;background:url(assets/spotlight/rijders.webp) var(--face-x) var(--face-y)/1000% 600% no-repeat}
+.nr-model .nr-head{width:56%;position:absolute;left:22%;top:5%}
+.nr-id{
+  display:flex;justify-content:center;align-items:center;gap:8px;grid-row:3;align-self:end;
+  padding:0 5% max(8px,2cqh);min-width:0;z-index:1
+}
+.nr-id input,.nr-id strong,.nr-id button{
+  display:flex;align-items:center;justify-content:center;min-width:0;padding:4px 12px;gap:3px;
+  background:#160e2edb;border:1px solid #fff6;border-radius:16px;min-height:42px;text-overflow:ellipsis;overflow:hidden;
+  color:#ffe16a;font-weight:1000
+}
+.nr-id input{width:min(48%,210px);user-select:text;cursor:text;text-align:center;border-style:dashed}
+.nr-id input::placeholder{color:#fff9}
+.nr-id button{background:#443376;color:white;padding:2px 9px}
+.nr-id .nr-head{width:36px}
+.nr-stat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;margin:0 4px}
+.nr-stat b{font-weight:1000;font-size:clamp(1.13rem,2.6dvh,1.45rem);color:var(--sun)}
+.nr-stat small{margin-left:6px;color:#dfcfee}
+.nr-bars{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1;gap:10px;font-size:.81rem}
+.nr-bars i,.nr-tank i{display:block;margin-top:3px;height:7px;border-radius:9px;background:linear-gradient(90deg,#ff9e38,#ffe461 var(--pct),#0e0920 var(--pct))}
+.nr-bars div:nth-child(2) i{background:linear-gradient(90deg,#ec2488,#ff93c2 var(--pct),#0e0920 var(--pct))}
+.nr-bars div:last-child i{background:linear-gradient(90deg,#159bcf,#4cf4ed var(--pct),#0e0920 var(--pct))}
+.nr-cars{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(4px,.6vw,9px)}
+.nr-cars button,.nr-tracks button,.nr-picker button{min-width:0;position:relative;border:2px solid #ffffff3b;background:#ffffff0d;box-shadow:0 3px #0e061e;border-radius:14px;padding:0}
+.nr-cars button{height:clamp(44px,9dvh,78px);overflow:hidden;container-type:size}
+.nr-cars .nr-model{position:absolute;inset:0;margin:auto;width:min(100cqw,143cqh);height:min(78cqw,100cqh);aspect-ratio:auto;background-size:417% 764%;background-position:0 calc(var(--vehicle)*.959 + 4.1%);translate:0}
+.nr-cars .nr-head{display:none}
+.nr-cars button[aria-pressed=true],.nr-tracks button[aria-pressed=true],.nr-picker button[aria-pressed=true]{
+  background-color:#ffce3c36;border-color:#ffe049;box-shadow:0 3px #d4820b,0 0 12px #ffaa1e47
+}
+.nr-right header,.nr-picker header{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.nr-right header span{font-size:.84rem;text-transform:uppercase}
+.nr-tracks{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:var(--gap);flex:1}
+.nr-tracks button{
+  min-height:58px;background:linear-gradient(0deg,#170c2ffa 0%,#1b0e343d 58%,transparent),var(--place) center center/cover;
+  overflow:hidden;text-align:left;isolation:isolate
+}
+.nr-tracks button[aria-pressed=true]:after{
+  content:'✓';position:absolute;top:0;left:0;padding:0 8px 3px 4px;background:var(--sun);color:#281124;font-weight:1000;border-bottom-right-radius:12px
+}
+.nr-tracks canvas{position:absolute;inset:6% 3% auto auto;width:42%;max-height:80%;object-fit:contain;filter:drop-shadow(0 1px 2px #1b102d)}
+.nr-tracks button b{position:absolute;bottom:7%;left:5%;color:white;font:1000 clamp(.86rem,min(1.95vw,2.55dvh),1.37rem)/1 Nunito,sans-serif;text-shadow:0 1px 3px black}
+.nr-tracks button i{position:absolute;top:10%;left:6%;color:var(--sun);font-size:.85rem;font-style:normal;text-shadow:0 1px 3px #30143a}
+.nr-tracks button[aria-pressed=true] i{left:32px}
+.nr-grid,.nr-board{display:flex;gap:6px;max-width:100%;overflow:auto;scrollbar-width:thin;align-items:center}
+.nr-grid:empty{display:none}
+.nr-grid>span,.nr-board>span{display:inline-flex;align-items:center;white-space:nowrap;gap:2px;padding:2px 9px 2px 3px;background:#120d29ad;border-radius:18px;font-size:.85rem;color:white}
+.nr-board>span{padding-left:10px}
+.nr-grid .nr-head,.nr-board .nr-head{width:29px}
+#game-stage .nr-wrap .primary-btn{cursor:pointer;min-height:46px;padding:10px 16px;font-weight:1000;font-size:1.1rem;width:100%;margin:0 0 4px}
+.nr-right>p,.nr-results p{line-height:1.45;text-align:center;color:#ffefb5}
+.nr-picker{margin:auto;position:fixed;inset:0;z-index:70;width:min(93vw,490px);max-height:90dvh;padding:14px;overflow:auto;color:white}
+.nr-picker::backdrop{background:#110828c9;backdrop-filter:blur(4px)}
+.nr-picker header{margin-bottom:13px}
+.nr-picker header button{width:40px;height:40px;font-size:1.5rem}
+.nr-picker>div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.nr-picker .nr-head{width:100%}
+.nr-podium{grid-column:1/-1}
+.nr-podium .nr-showroom{border-radius:24px}
+.nr-results h2{text-align:center}
+.nr-ranking{display:grid;gap:7px;max-height:44dvh;overflow:auto}
+.nr-ranking>div{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:14px;background:#201033;border:1px solid #fff3}
+.nr-ranking>div:first-child,.nr-board>span.mine{background:linear-gradient(#fff18a,#ffbd34);color:#1a102c}
+.nr-ranking>div.mine{border-color:var(--sun)}
+.nr-ranking span{flex:1;overflow-wrap:anywhere}
+.nr-ranking small{display:block;opacity:.8}
+.nr-status:not(:empty){position:absolute;top:8%;left:50%;translate:-50%;background:#210f36e8;padding:9px 15px;color:var(--sun);border-radius:15px;z-index:4;font-size:.84rem}
+@container (height > 118cqw){
+  .nr-vehicle .nr-model{top:calc(68cqh - 25cqw)}
+}
+@media(hover:hover){
+  .nr-wrap button:not(:disabled):hover{filter:brightness(1.1);border-color:#ffe391}
+  .nr-cars button:not(:disabled):hover .nr-model{filter:brightness(1.16)}
+}
+
+.nr-live{flex:1}
+.nr-view{position:relative;flex:1;overflow:hidden;padding:0;min-height:180px;isolation:isolate;border:2px solid #fff9}
+.nr-view canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+.nr-hud,.nr-tank,.nr-speed,.nr-overlay,.nr-hint{position:absolute;z-index:1;pointer-events:none}
+.nr-hud{top:12px;left:12px;display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 10px;padding:8px 14px;background:#1a102fdb;border-radius:17px}
+.nr-number{font-style:italic;grid-row:span 2;font-size:clamp(1.35rem,4.2dvh,2.2rem);font-weight:1000;color:var(--sun)}
+.nr-hud span{font-size:.84rem}
+.nr-timer{font-variant-numeric:tabular-nums}
+.nr-speed,.nr-tank{bottom:12px;background:#140f2cdc;padding:7px 12px;border:1px solid #fff5;border-radius:14px}
+.nr-speed{left:12px;font-style:italic;font-size:clamp(1rem,3dvh,1.66rem);font-weight:1000}
+.nr-tank{right:12px;color:#ffdf61;font-size:.81rem;width:min(28%,165px)}
+.nr-tank i{--pct:var(--energy)}
+.nr-overlay{inset:0 0 43%;display:grid;place-items:center;font:italic 1000 min(15dvh,18vw) Nunito,sans-serif;color:var(--sun);text-shadow:0 6px #29143e;paint-order:stroke fill;-webkit-text-stroke:.06em #29143e}
+.nr-hint{top:23%;left:50%;translate:-50%;font-size:clamp(.78rem,2.8dvh,1.55rem);white-space:nowrap;transform:skew(-6deg);color:white;background:#230f43d9;border:1px solid #fff5;padding:6px 12px;border-radius:12px}
+.nr-hint:empty{display:none}
+.nr-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px}
+.nr-wrap .kart-controls{grid-area:1/2/3/3;gap:15px}
+.nr-wrap .kart-motion{padding:0;justify-content:start;gap:5px}
+.nr-wrap .kart-motion button{background:#1b1035b0;color:#fffaee;border:1px solid #fff5;padding:6px 12px;border-radius:16px;font-size:.8rem}
+.nr-wrap [data-auto][aria-pressed=true]{color:#87fce1}
+.nr-wrap .kart-controls :is(.kart-steer,.kart-pedals){flex-wrap:nowrap}
+.nr-wrap .kart-controls button{border:1px solid #fff6;box-shadow:0 4px #10071d,inset 0 2px #fff3;background:linear-gradient(#7852c2,#4a2d84);font-size:1.04rem;min-width:52px;font-weight:1000}
+.nr-wrap .kart-steer button{font-size:1.44rem}
+.nr-wrap .kart-controls [data-key=brake]{background:linear-gradient(#f04465,#aa1d4b)}
+.nr-wrap .kart-controls [data-key=boost]{background:linear-gradient(#fff18a,#ffb621);color:#28122d}
+.nr-wrap .kart-controls [data-key=gas]{background:linear-gradient(#69ffdb,#00cf89)}
+.nr-wrap:has([data-auto][aria-pressed=true]) [data-key=gas]{display:none}
+.nr-wrap .kart-controls button.pressed{translate:0 3px;box-shadow:inset 0 2px 6px #2812279c;filter:brightness(1.35)}
+.nr-keyhelp{grid-column:1/-1;color:#ffe6f4;text-align:center;font-size:.8rem}
+@media(max-width:980px){
+  .nr-foot{display:flex}
+  .nr-board,.nr-wrap .kart-controls{width:100%;max-width:640px}
+  .nr-wrap .kart-controls button{min-width:44px;padding:9px}
+  .nr-wrap .kart-motion{justify-content:center}
+  .nr-keyhelp{display:none}
+}
+@media(max-width:760px) and (min-height:501px),(orientation:portrait) and (min-height:711px){
+  .nr-wrap{--gap:clamp(5px,1.05dvh,10px);--pad:clamp(7px,1.2dvh,12px);max-width:680px;margin:auto}
+  .nr-lobby,.nr-podium{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+  .nr-left,.nr-right,.nr-results{border-radius:18px}
+  .nr-left{flex:1}
+  .nr-showroom{min-height:clamp(158px,25dvh,360px);background-size:cover}
+  .nr-showroom:after{width:88cqh;height:18%;bottom:18%}
+  .nr-vehicle .nr-model{width:min(85cqw,97cqh);top:41%;left:54%}
+  .nr-badge{margin:8px}
+  .nr-badge strong{font-size:clamp(1.02rem,5vw,1.5rem)}
+  .nr-badge small{font-size:.67rem;padding:4px 8px}
+  .nr-id{padding:0 6px 6px}
+  .nr-id input,.nr-id strong,.nr-id button{min-height:33px;padding:2px 8px;font-size:.86rem}
+  .nr-id .nr-head{width:28px}
+  .nr-stat{gap:4px;font-size:.82rem}
+  .nr-stat b{font-size:1.04rem}
+  .nr-bars{font-size:.7rem}
+  .nr-bars i{height:5px}
+  .nr-cars button{height:clamp(40px,6.1dvh,60px);border-radius:10px}
+  
+  .nr-right{flex:1}
+  .nr-right header span{font-size:.68rem}
+  .nr-right h2,.nr-results h2{font-size:1.19rem}
+  .nr-tracks{gap:7px}
+  .nr-tracks button{min-height:clamp(39px,6.4dvh,75px);border-radius:11px}
+  .nr-tracks button b{font-size:clamp(.75rem,3.8vw,1.12rem)}
+  .nr-tracks button i{font-size:.58rem}
+  .nr-tracks canvas{width:34%;max-height:68%;right:0}
+  .nr-grid>span{font-size:.74rem}
+  .nr-grid .nr-head{width:22px}
+  #game-stage .nr-wrap .primary-btn{min-height:39px;font-size:1rem;padding:7px}
+  .nr-ranking{max-height:36dvh}
+  .nr-ranking>div{padding:3px 8px;font-size:.92rem}
+  .nr-ranking .nr-head{width:32px}
+}
+@media(max-width:760px) and (max-height:710px) and (min-height:501px){
+  .nr-lobby .nr-bars{display:none}
+  .nr-wrap[data-local=true] .nr-grid{display:none}
+  .nr-left,.nr-right{padding:6px}
+  .nr-tracks button{min-height:38px}
+  .nr-showroom{min-height:132px}
+  .nr-badge small{display:none}
+  .nr-id input,.nr-id button{min-height:29px}
+  .nr-cars button{height:35px}
+  .nr-wrap[data-local=false] .nr-right header{display:none}
+}
+@media(max-width:540px){
+  .nr-hud{left:7px;top:7px;padding:6px 8px;gap:2px 6px;border-radius:12px}
+  .nr-hud span{font-size:.68rem}
+  .nr-hud .nr-number{font-size:1.2rem}
+  .nr-view{border-radius:17px}
+  .nr-speed,.nr-tank{padding:5px 8px;bottom:9px}
+  .nr-tank{font-size:.69rem}
+  .nr-hint{top:21%}
+  .nr-wrap .kart-controls,.nr-wrap .kart-steer,.nr-wrap .kart-pedals{gap:4px}
+  .nr-wrap .kart-controls button{padding:7px 5px;min-width:40px;font-size:.84rem}
+  .nr-wrap .kart-steer button{font-size:1.24rem}
+  .nr-wrap .kart-motion button{padding:6px 9px;font-size:.73rem}
+  .nr-wrap .kart-motion{margin-top:5px}
+  .nr-wrap .kart-motion span{font-size:.73rem}
+  .nr-board>span{font-size:.75rem;gap:1px;padding:3px 6px}
+  .nr-board .nr-head{width:24px}
+}
+@media(max-width:355px){
+  .nr-board{gap:3px}
+  .nr-board>span{font-size:.7rem;padding-inline:4px}
+  .nr-board .nr-head{width:19px}
+}
+@media(max-height:500px){
+  .nr-wrap{--gap:6px;--pad:7px}
+  .nr-left,.nr-right,.nr-results{padding:6px;border-radius:14px}
+  .nr-showroom{min-height:110px;border-radius:13px;background-size:cover}
+  .nr-showroom:after{bottom:18%}
+  .nr-vehicle .nr-model{width:min(88cqw,99cqh);top:42%;left:54%}
+  .nr-id{padding:0 0 3px}
+  .nr-id button,.nr-id strong,.nr-id input{font-size:.74rem;min-height:26px;padding:2px 6px}
+  .nr-id .nr-head{width:22px}
+  .nr-wrap h2,.nr-badge strong{font-size:1rem}
+  .nr-badge small,.nr-bars,.nr-tracks i,.nr-wrap[data-local=true] .nr-grid,.nr-keyhelp,.nr-wrap[data-local=false] .nr-right:has(.nr-tracks) header{display:none}
+  .nr-stat,.nr-right header span{font-size:.72rem}
+  .nr-stat b{font-size:.92rem}
+  .nr-cars button{height:34px;border-radius:9px}
+  
+  .nr-tracks button{min-height:29px;border-radius:9px}
+  .nr-tracks button b{font-size:.75rem}
+  .nr-tracks canvas{right:0;width:31%}
+  .nr-tracks button[aria-pressed=true]:after{font-size:.62rem;padding:0 5px 2px 3px}
+  #game-stage .nr-wrap .primary-btn{min-height:34px;padding:5px;font-size:.9rem}
+  .nr-grid>span{font-size:.71rem}
+  .nr-grid .nr-head{width:21px}
+  .nr-ranking>div{padding:1px 5px;font-size:.82rem}
+  .nr-ranking .nr-head{width:26px}
+  .nr-ranking small{display:none}
+  .nr-results p{font-size:.7rem}
+  .nr-live{position:relative}
+  .nr-view{width:100%}
+  .nr-foot{position:absolute;inset:0;pointer-events:none;display:block}
+  .nr-wrap .kart-motion,.nr-wrap .kart-controls{position:absolute;bottom:7px;pointer-events:auto}
+  .nr-wrap .kart-controls{max-width:none;width:100%;padding:0 10px}
+  .nr-wrap .kart-controls button{min-height:42px}
+  .nr-wrap .kart-motion{top:10px;bottom:auto;left:50%;translate:-50%}
+  .nr-wrap .kart-motion button{font-size:.66rem;padding:4px 8px}
+  .nr-wrap .kart-motion span{color:white;background:#190933;font-size:.67rem}
+  .nr-speed,.nr-tank{bottom:63px;font-size:.76rem}
+  .nr-board{display:none}
+  .nr-hud{padding:4px 8px}
+  .nr-hud span{font-size:.69rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .nr-vehicle .nr-model{animation:nr-arrival .27s cubic-bezier(.15,.83,.33,1.16)}
+  @keyframes nr-arrival{from{transform:translateX(15%) scale(.87);opacity:.2}}
+}
