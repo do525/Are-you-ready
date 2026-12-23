@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" fill="none">
+  <defs>
+    <linearGradient id="p" x2="0" y2="1"><stop stop-color="#ff9ace"/><stop offset="1" stop-color="#fa337d"/></linearGradient>
+    <linearGradient id="g" x2=".2" y2="1"><stop stop-color="#fff899"/><stop offset="1" stop-color="#ff9b35"/></linearGradient>
+  </defs>
+  <g stroke="#130d32" stroke-width="5" stroke-linejoin="round">
+    <g transform="rotate(-30 130 106)">
+      <rect x="88" y="46" width="90" height="123" rx="15" fill="#a0226d"/>
+      <rect x="88" y="40" width="90" height="122" rx="15" fill="url(#p)"/>
+      <rect x="97" y="49" width="72" height="104" rx="9" stroke="#ffbadb" stroke-width="3"/>
+      <path d="M132 127L109 101C94 80 121 66 132 85C145 65 170 81 155 101Z" stroke="none" fill="#fff5ec"/>
+    </g>
+    <g transform="rotate(32 288 102)">
+      <rect x="244" y="46" width="87" height="124" rx="14" fill="#be5418"/>
+      <rect x="244" y="39" width="87" height="123" rx="14" fill="url(#g)"/>
+      <rect x="253" y="48" width="69" height="105" rx="8" stroke="#fffac6" stroke-width="3"/>
+      <path d="M289 65L264 105H283L278 134L310 91H291L302 65Z" stroke="none" fill="#572975"/>
+    </g>
+  </g>
+  <g stroke-linecap="round" stroke-width="6">
+    <path d="M60 109Q40 108 30 115" stroke="#ff5996"/>
+    <path d="M361 114Q373 99 389 102" stroke="#66f6ec"/>
+    <path d="M160 35L150 12M253 23L265 9" stroke="#b899ff"/>
+    <path d="M86 46Q69 37 74 24Q80 13 89 20Q98 31 76 32Q53 36 42 17" stroke="#3afbdd"/>
+    <path d="M337 34Q350 14 365 25Q378 38 362 43Q349 45 359 26Q365 15 384 12" stroke="#fc62ae"/>
+  </g>
+  <path d="M51 128L57 143L72 149L57 155L51 171L45 155L29 149L45 143Z" fill="#ffda54"/>
+  <path d="M375 119L382 136L400 143L382 149L375 167L368 149L351 143L368 136Z" fill="#ac96ff"/>
+  <path d="M33 53L38 64L49 69L38 74L33 86L28 74L17 69L28 64Z" fill="#b8a0ff"/>
+  <path d="M396 47L400 58L411 62L400 67L396 79L391 67L379 62L391 58Z" fill="#ffda54"/>
+  <path d="M111 15L122 6L131 21L119 29ZM340 164L356 172L349 185L332 175Z" fill="#ff6496"/>
+  <path d="M64 177L80 167L87 177L71 187ZM289 10L299 13L293 28L283 24Z" fill="#20f1cd"/>
+  <circle cx="60" cy="53" r="4" fill="white"/><circle cx="368" cy="77" r="5" fill="#fff"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Are You Ready?</title>
+  <defs>
+    <linearGradient id="face" x2=".28" y2="1">
+      <stop stop-color="#98fff1"/><stop offset="1" stop-color="#00e8c3"/>
+    </linearGradient>
+    <linearGradient id="side" x2="0" y2="1">
+      <stop stop-color="#ff74c0"/><stop offset="1" stop-color="#e62c86"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#10102b" stroke-width="5" stroke-linejoin="round">
+    <path d="M7 46Q4 32 17 26L56 8Q62 5 70 7L104 16Q113 18 115 30L123 78Q125 89 116 96L91 115Q85 120 76 121L34 123Q20 124 18 111Z" fill="#121432"/>
+    <path d="M11 33Q14 29 19 27L57 10Q63 7 70 9L104 18Q109 19 111 23L80 49Z" fill="#b5acff" stroke-width="3"/>
+    <path d="M76 39L109 22Q112 23 113 31L121 79Q122 88 114 94L91 113Q86 116 81 117Z" fill="url(#side)" stroke-width="3"/>
+    <path d="M8 46Q6 32 22 32L67 34Q79 34 81 47L91 103Q93 117 78 119L34 121Q22 122 20 109Z" fill="url(#face)" stroke-width="4"/>
+  </g>
+  <g fill="#21153f">
+    <ellipse cx="46" cy="22" rx="8" ry="3.5" transform="rotate(-10 46 22)"/>
+    <ellipse cx="81" cy="22" rx="8" ry="3.5" transform="rotate(-10 81 22)"/>
+    <g transform="rotate(-10 101 68)">
+      <ellipse cx="104" cy="45" rx="5" ry="7"/><ellipse cx="101" cy="68" rx="5" ry="7"/><ellipse cx="98" cy="91" rx="5" ry="7"/>
+    </g>
+  </g>
+  <path d="M19 48Q18 40 27 40L42 41" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="4" stroke-linecap="round"/>
+  <path d="M31 65C30 48 59 45 63 60C67 74 47 74 50 84" stroke="#10122e" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="53" cy="102" r="7.5" fill="#10122e"/>
+</svg>

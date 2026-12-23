@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<defs>
+ <path id="shine" d="M0-10Q1-1 7 0 1 1 0 10-1 1-7 0-1-1 0-10" fill="#ffffbf"/>
+ <path id="bolt" d="M5-12-7 1h6l-4 11L7-2H1Z" fill="#ffdb4f"/>
+</defs>
+<use href="#bolt" transform="translate(9 47) rotate(-54)"/>
+<use href="#bolt" transform="translate(149 96) rotate(25) scale(.8)"/>
+<use href="#shine" transform="translate(32 16) rotate(-12)"/>
+<use href="#shine" transform="translate(145 56) scale(.6)"/>
+<use href="#shine" transform="translate(23 127) scale(.65)"/>
+<use href="#shine" transform="translate(128 141) scale(.8)"/>
+<path stroke="#ffb138" stroke-linecap="round" stroke-width="1.7" d="m19 35 6 6M2 85l7-1m132-15 12-6M35 145l-4 6m109-31 6 4m-13-93 8-7"/>
+<g fill="#fff49d"><circle cx="7" cy="106" r="1.7"/><circle cx="121" cy="13" r="1.4"/><circle cx="22" cy="67" r="1.5"/><circle cx="144" cy="133" r="1"/></g>
+</svg>
