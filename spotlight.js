@@ -15,7 +15,7 @@ window.Spotlight=(()=>{
   ].join(' ').split(/\s+/);
   const color=id=>id==='tijdbom'?'#ff481f':'#'+(palette[items.indexOf(id)]||'af51f9');
   function art(id){
-    if(id==='tijdbom')return '<img class="sp-bomb" src="layouts/tijdbom.webp" alt="">';
+    if(id==='tijdbom')return '<img class="sp-bomb" src="tijdbom.webp" alt="">';
     const idx=items.indexOf(id);
     if(idx<0)return GAME_ART[id]||'';
     const sheet=1+Math.floor(idx/16), row=Math.floor(idx/4)%4;
@@ -156,7 +156,7 @@ window.Spotlight=(()=>{
     screen.style.setProperty('--beam',color(g.id));
     const tile=items.indexOf(g.id);
     if(tile!==-1){
-      screen.style.setProperty('--card-sheet',`url("assets/spotlight/set-${1+Math.floor(tile/16)}.webp")`);
+      screen.style.setProperty('--card-sheet',`url("set-${1+Math.floor(tile/16)}.webp")`);
       screen.style.setProperty('--card-position',`${tile%4*100/3}% ${Math.floor(tile/4)%4*100/3}%`);
     }
     if(setup){

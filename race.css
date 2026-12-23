@@ -35,7 +35,7 @@
 .nr-showroom:before,.nr-showroom:after{content:'';position:absolute;z-index:-1}
 .nr-showroom:before{
   inset:0;background:linear-gradient(#12133461,transparent 30%,transparent 55%,#3a1c53 70%,#1d1037),
-    url(assets/spotlight/vonken.svg) center/100% 100% no-repeat
+    url(vonken.svg) center/100% 100% no-repeat
 }
 .nr-showroom:after{
   width:min(88%,121cqh);height:24%;left:50%;bottom:14%;translate:-50% 0;
@@ -51,13 +51,13 @@
 .nr-badge small,.nr-right header span{padding:5px 11px;background:#1a102dd9;border-radius:24px;color:var(--sun);font-weight:1000;white-space:nowrap}
 .nr-vehicle{position:absolute;inset:0;pointer-events:none}
 .nr-model{
-  display:block;position:relative;aspect-ratio:1;background:url(assets/spotlight/karts.webp) 0 var(--vehicle)/400% 600% no-repeat
+  display:block;position:relative;aspect-ratio:1;background:url(karts.webp) 0 var(--vehicle)/400% 600% no-repeat
 }
 .nr-vehicle .nr-model{
   width:min(99cqw,110cqh);position:absolute;top:44%;left:50%;translate:-51% -50%;
   filter:drop-shadow(0 10px 5px #200c265e)
 }
-.nr-head{display:block;width:40px;aspect-ratio:1;flex:none;background:url(assets/spotlight/rijders.webp) var(--face-x) var(--face-y)/1000% 600% no-repeat}
+.nr-head{display:block;width:40px;aspect-ratio:1;flex:none;background:url(rijders.webp) var(--face-x) var(--face-y)/1000% 600% no-repeat}
 .nr-model .nr-head{width:56%;position:absolute;left:22%;top:5%}
 .nr-id{
   display:flex;justify-content:center;align-items:center;gap:8px;grid-row:3;align-self:end;

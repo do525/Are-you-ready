@@ -1,9 +1,9 @@
 @font-face {
-  font-family:Fredoka; src:url("assets/fredoka/fredoka-latin-wght-normal.woff2") format("woff2");
+  font-family:Fredoka; src:url("fredoka-latin-wght-normal.woff2") format("woff2");
   font-style:normal; font-display:swap; font-weight:300 700;
 }
 @font-face {
-  font-family:Nunito; src:url("assets/nunito/nunito-latin-wght-normal.woff2") format("woff2");
+  font-family:Nunito; src:url("nunito-latin-wght-normal.woff2") format("woff2");
   font-style:normal; font-display:swap; font-weight:200 1000;
 }
 #btn-home {

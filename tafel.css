@@ -100,8 +100,8 @@
 .ct-missing{display:flex;justify-content:center;gap:clamp(6px,2vw,16px);width:100%}
 .ct-missing button{flex:0 1 112px;min-width:0;cursor:pointer;color:#271333;background:linear-gradient(#fffdf1,#ffecbd);box-shadow:0 4px #d69441,0 7px 7px #16082455;border:2px solid #fff9da;border-radius:15px;padding:3px 1px 6px;font:1000 clamp(.8rem,2dvh,1rem) Nunito,sans-serif}
 .ct-art{display:block;aspect-ratio:1;width:min(100%,9.5dvh,94px);margin:auto;background-size:400% 400%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #3a183229)}
-.atlas1{background-image:url(assets/spotlight/kwartet-1.webp)}
-.atlas2{background-image:url(assets/spotlight/kwartet-2.webp)}
+.atlas1{background-image:url(kwartet-1.webp)}
+.atlas2{background-image:url(kwartet-2.webp)}
 .ct-illustration{inset:3%;background:linear-gradient(170deg,var(--ink) 0 24%,#fffbef 24.5%,color-mix(in srgb,var(--ink) 14%,#fffbef));border-radius:.07em;color:white;text-align:left;font:1000 1em/1.1 Nunito,sans-serif;overflow:hidden}
 .ct-illustration b{display:inline-block;vertical-align:top;margin:4% 2% 0 4%;font-size:.17em}
 .ct-illustration small{position:absolute;right:4%;top:5%;color:white;font-size:.11em}
@@ -122,7 +122,7 @@ dialog.end-stage{
   box-shadow:inset 0 2px 0 #fff8,0 6px #9b51de,0 12px #160922,0 28px 65px #03031dad
 }
 dialog.end-stage::backdrop{background:#0b0829bc;backdrop-filter:blur(5px)}
-dialog.end-stage.end-reef{background:linear-gradient(180deg,transparent 26%,#122858b0 47%,#181437 77%),url(assets/spotlight/rif.webp) center/cover,#113581;box-shadow:0 6px #259fe8,0 11px #101136,0 26px 56px #05082ccc}
+dialog.end-stage.end-reef{background:linear-gradient(180deg,transparent 26%,#122858b0 47%,#181437 77%),url(rif.webp) center/cover,#113581;box-shadow:0 6px #259fe8,0 11px #101136,0 26px 56px #05082ccc}
 .end-stage:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--screenprint),var(--burst);mask-image:linear-gradient(black,transparent 90%)}
 .end-decor{position:relative;display:grid;place-items:center;padding-top:min(4dvh,26px)}
 .end-decor:before{content:"";position:absolute;width:85%;height:100%;background:radial-gradient(closest-side,#fffbd2bf,transparent)}
@@ -199,7 +199,7 @@ dialog.end-stage.end-reef{background:linear-gradient(180deg,transparent 26%,#122
   .end-hero{width:min(60dvh,98%)}
   .end-body{padding:20px 6% 10px}
   .end-stage .end-body h2{margin:0 0 6px;font-size:clamp(1.8rem,9dvh,2.4rem)}
-  .end-stage.end-reef{background:linear-gradient(90deg,transparent,#161638 80%),url(assets/spotlight/rif.webp) center/cover}
+  .end-stage.end-reef{background:linear-gradient(90deg,transparent,#161638 80%),url(rif.webp) center/cover}
 }
 @media(prefers-reduced-motion:no-preference){
   dialog.end-stage[open]{animation:end-in .35s cubic-bezier(.15,.83,.33,1.17)}
@@ -210,7 +210,7 @@ dialog.end-stage.end-reef{background:linear-gradient(180deg,transparent 26%,#122
   @keyframes land-card{from{scale:.93;translate:0 -8px;rotate:-5deg}}
 }
 .spotlight .goose-dice-overlay.show{backdrop-filter:blur(4px);background:#10082082}
-.spotlight .goose-dice-pop{border:3px solid #fff4bf;background:url(assets/spotlight/vonken.svg) center/cover,radial-gradient(ellipse at 50% 20%,#8439cf,#371454);box-shadow:0 6px #622eae,0 12px 30px #11082088}
+.spotlight .goose-dice-pop{border:3px solid #fff4bf;background:url(vonken.svg) center/cover,radial-gradient(ellipse at 50% 20%,#8439cf,#371454);box-shadow:0 6px #622eae,0 12px 30px #11082088}
 .spotlight #goose-dice-sub{font:1000 1.3rem Nunito,sans-serif!important;color:#ffe47c!important}
 .spotlight #game-stage .gok h2[role=status]{background:var(--studio);box-shadow:var(--rim);border:1px solid #ffe4a1;border-radius:16px;padding:8px 12px;font:1000 clamp(1.05rem,3dvh,1.6rem) Nunito,sans-serif;color:var(--paper);text-shadow:0 2px 3px #20112e}
 @keyframes ct-deal{from{opacity:0;translate:-22px 18px;rotate:-12deg}}

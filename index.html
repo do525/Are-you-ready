@@ -12,22 +12,22 @@
   <meta property="og:title" content="Are You Ready? – 61 partyspellen" />
   <meta property="og:description" content="Eén scherm op tafel of ieder een eigen telefoon. Kies je spel en daag je vrienden uit!" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png" />
-  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/ready.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="ready.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest?v=ac70c113938f34" />
   <link rel="stylesheet" href="style.css?v=9" />
   <link rel="stylesheet" href="game-upgrades.css?v=20261227-3" />
   <link rel="stylesheet" href="gokspellen.css?v=4" />
   <link rel="stylesheet" href="responsive.css?v=8" />
   <link rel="stylesheet" href="festival.css?v=20261228-1" />
-  <link rel="stylesheet" href="release.css?v=2" />
-  <link rel="stylesheet" href="layouts/menu.css?v=3" />
-  <link rel="stylesheet" href="spotlight.css?v=3" />
-  <link rel="stylesheet" href="speelveld.css?v=4" />
-  <link rel="stylesheet" href="tafel.css?v=5" />
+  <link rel="stylesheet" href="release.css?v=33bb7827f3ee36" />
+  <link rel="stylesheet" href="menu.css?v=3" />
+  <link rel="stylesheet" href="spotlight.css?v=8cabdae496b5a2" />
+  <link rel="stylesheet" href="speelveld.css?v=47cc9d18e4bfb3" />
+  <link rel="stylesheet" href="tafel.css?v=453df2a57ce95e" />
   <link rel="stylesheet" href="slokkenrit.css?v=8" />
-  <link rel="stylesheet" href="race.css?v=7" />
+  <link rel="stylesheet" href="race.css?v=0377d4252ca861" />
   <link rel="stylesheet" href="race-controls.css?v=7" />
 </head>
 <body>
@@ -36,8 +36,8 @@
   <section id="splash-screen" class="screen active" aria-label="Start">
     <div class="ready-intro">
       <div class="ready-art" aria-hidden="true">
-        <img src="assets/party.svg" width="420" height="200" alt="">
-        <img class="ready-die" src="assets/ready.svg" width="128" height="128" alt="">
+        <img src="party.svg" width="420" height="200" alt="">
+        <img class="ready-die" src="ready.svg" width="128" height="128" alt="">
       </div>
       <div class="ready-content">
         <h1 class="ready-title" aria-label="Are You Ready?"><span>ARE YOU</span><strong>READY<b>?</b></strong></h1>
@@ -55,7 +55,7 @@
   <!-- SCHERM 2: GAME HUB -->
   <section id="hub-screen" class="screen">
     <div class="top-bar">
-      <button id="btn-home" class="brand-mini" type="button" aria-label="Terug naar start" onclick="window.showScreen('splash-screen')"><img src="assets/ready.svg" alt="" width="32" height="32"> ARE YOU READY?</button>
+      <button id="btn-home" class="brand-mini" type="button" aria-label="Terug naar start" onclick="window.showScreen('splash-screen')"><img src="ready.svg" alt="" width="32" height="32"> ARE YOU READY?</button>
       <div class="top-actions">
         <button id="global-mode-toggle-btn" class="icon-pill" type="button" onclick="event.stopPropagation();window.toggleGlobalGameMode();" style="border-color:var(--neon-cyan);color:var(--neon-cyan);">🏆 Normale Modus</button>
 
@@ -440,12 +440,12 @@
     <p>Sluit de kamer als spelleider via <b>Kamer verlaten</b>. Alleen het venster sluiten wist de gegevens op de server niet. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Privacy bij Firebase</a></p>
     <section id="publisher" hidden><h3>Contact en privacyvragen</h3><p></p></section>
     <details><summary>Bronnen en licenties</summary>
-      <p>Lettertypen <a href="assets/fredoka/LICENSE">Fredoka</a> en <a href="assets/nunito/LICENSE">Nunito</a>. Software <a href="LICENSE-three.txt">Three.js</a>, <a href="LICENSE-qrcode.txt">QRCode.js</a> en <a href="assets/dompurify/LICENSE">DOMPurify</a>. <a href="countries-LICENSE.txt">Landengegevens</a>.</p>
+      <p>Lettertypen <a href="LICENSE-fredoka.txt">Fredoka</a> en <a href="LICENSE-nunito.txt">Nunito</a>. Software <a href="LICENSE-three.txt">Three.js</a>, <a href="LICENSE-qrcode.txt">QRCode.js</a> en <a href="LICENSE-dompurify.txt">DOMPurify</a>. <a href="countries-LICENSE.txt">Landengegevens</a>.</p>
     </details>
   </div>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="assets/dompurify/purify.min.js"></script>
+<script src="purify.min.js"></script>
 <script src="release-config.js?v=1"></script>
 
 <script src="data-basis.js?v=9"></script>
@@ -463,14 +463,14 @@
 <script src="games-extra.js?v=5"></script>
 <script src="motion-controls.js?v=20261218-2"></script>
 <script src="race-circuits.js?v=7"></script>
-<script src="neon-race-art.js?v=7"></script>
+<script src="neon-race-art.js?v=e5e78c8a815f7d"></script>
 <script src="race-controls.js?v=7"></script>
 <script src="kart-race.js?v=7"></script>
 <script src="weetjes-bank.js?v=20261226-11"></script>
 <script src="game-upgrades.js?v=4"></script>
 <script src="game-upgrades-ui.js?v=5"></script>
-<script src="layouts/menu.js?v=3"></script>
-<script src="spotlight.js?v=8"></script>
+<script src="menu.js?v=008ff982098834"></script>
+<script src="spotlight.js?v=3e5ff30cf14744"></script>
 <script src="library.js?v=5"></script>
 <script src="festival.js?v=5"></script>
 <script src="festival-party.js?v=1"></script>

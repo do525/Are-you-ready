@@ -1,7 +1,7 @@
 /* Circuit en achtervolgingscamera. Voertuigen en bestuurders komen uit race-models.cjs. */
 window.KartArt=(()=>{
   const {clamp,HALF,tracks}=Circuits;
-  const asset=name=>'assets/spotlight/'+name+'.webp';
+  const asset=name=>''+name+'.webp';
   function load(name){const im=new Image();im.src=asset(name);return im;}
   const karts=load('karts'),heads=load('rijders'),worlds=[];
   const image=i=>worlds[i]??=load('circuit-'+i);

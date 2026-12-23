@@ -33,10 +33,10 @@ window.installMenu = ({layout, tags, categories, gamesIn, favorites, toggleFavor
   const topicArt = id => `<svg aria-hidden="true" viewBox="0 0 96 84">${categories[id][1]}</svg>`;
   const art = id => {
     if(show)return Spotlight.art(id);
-    if(id==='tijdbom')return '<img src="layouts/tijdbom.webp" alt="">';
-    if(id==='minigolf')return '<img class="course" src="layouts/minigolf.webp" alt="">';
+    if(id==='tijdbom')return '<img src="tijdbom.webp" alt="">';
+    if(id==='minigolf')return '<img class="course" src="minigolf.webp" alt="">';
     if(id==='tekenen'||id==='zeeslag'||id==='wieZou'||id==='kwartet'||id==='tekenketting'||id==='emojiQuiz')
-      return `<img src="layouts/${id}.svg" alt="">`;
+      return `<img src="${id}.svg" alt="">`;
     return GAME_ART[id] || topicArt('arcade');
   };
 
@@ -46,7 +46,7 @@ window.installMenu = ({layout, tags, categories, gamesIn, favorites, toggleFavor
   head.className = 'menu-head';
   const home = $('btn-home');
   home.className = 'menu-logo';
-  home.innerHTML = '<img src="assets/ready.svg" alt=""><span>ARE YOU<strong>READY<b>?</b></strong></span>';
+  home.innerHTML = '<img src="ready.svg" alt=""><span>ARE YOU<strong>READY<b>?</b></strong></span>';
   const people = $('players-btn'), qr = $('qr-status-btn');
   people.innerHTML = icon('players')+'<span>Spelers</span>';
   qr.innerHTML = icon('qr')+'<span>QR koppelen</span>';

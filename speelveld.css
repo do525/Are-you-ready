@@ -4,7 +4,7 @@
   --pop:color-mix(in srgb,var(--beam) 69%,#fff0a8);
   --deep:color-mix(in srgb,var(--beam) 34%,#160b29);
   --mid:color-mix(in srgb,var(--beam) 67%,#260f36);
-  --screenprint:url(assets/spotlight/vonken.svg) center/100% 100% no-repeat;
+  --screenprint:url(vonken.svg) center/100% 100% no-repeat;
   --burst:repeating-conic-gradient(from 6deg at 50% 30%,#fff1c013 0 7deg,transparent 7.4deg 20deg);
   --lighting:radial-gradient(ellipse at 50% 23%,var(--beam),var(--mid) 40%,var(--deep) 72%,#150b23 115%);
   --studio:var(--screenprint),var(--burst),var(--lighting);
@@ -61,7 +61,7 @@
   filter:drop-shadow(0 8px 7px #280c3166)
 }
 .spotlight #game-stage .fp-lock>b::after{
-  content:"";position:absolute;inset:auto -6% 0 auto;width:42%;aspect-ratio:1;background:url(assets/spotlight/set-4.webp) 33.333% 100%/400% auto;
+  content:"";position:absolute;inset:auto -6% 0 auto;width:42%;aspect-ratio:1;background:url(set-4.webp) 33.333% 100%/400% auto;
   transform:rotate(12deg);clip-path:inset(0 9% 0 2%);
 }
 .spotlight #game-stage .fp-lock h2 { font-size:clamp(1.5rem,min(8vw,5dvh),3rem);transform:rotate(-2deg) }
@@ -135,7 +135,7 @@
 }
 .spotlight #game-stage .playing-card[style*="repeating-linear-gradient"]>span:only-child,.spotlight #game-stage .mem-back{
   display:block;font-size:0!important;width:78%;height:auto;aspect-ratio:1;
-  background:url(assets/spotlight/set-4.webp) 100% 100%/400% auto;filter:drop-shadow(0 3px 1px #1a063c70)
+  background:url(set-4.webp) 100% 100%/400% auto;filter:drop-shadow(0 3px 1px #1a063c70)
 }
 .spotlight #game-stage .up-mem-card .mem-back{width:72%}
 .spotlight #game-stage .up-mem-card.closed:disabled {opacity:.88}
@@ -210,7 +210,7 @@
 .spotlight #game-stage .wheel-pointer{top:-7%;font-size:10cqw;-webkit-text-stroke:1px #79310b}
 .spotlight #game-stage .wheel-stage+div{color:#fffadc!important;text-shadow:0 2px #360c27;font-size:clamp(.87rem,2dvh,1.17rem)!important}
 .spotlight #game-screen[data-game=galgje] #game-stage>div:has(>svg){
-  background:linear-gradient(to bottom,#0e28333d,#08173836 58%,#121026cb),url(assets/spotlight/jungle.webp) center/100% 100% !important;
+  background:linear-gradient(to bottom,#0e28333d,#08173836 58%,#121026cb),url(jungle.webp) center/100% 100% !important;
   box-shadow:var(--rim);border-color:#b3f48098!important;justify-content:center;flex:0 1 clamp(116px,32dvh,340px);min-height:110px;
 }
 .spotlight #game-screen[data-game=galgje] #game-stage>div>svg{width:min(97%,54dvh,530px)!important;height:auto!important;max-height:85%;filter:drop-shadow(0 3px 4px #071a2baa)}
@@ -285,11 +285,11 @@
 
 /* Arcade */
 .spotlight #game-stage #fn-stage{
-  background:linear-gradient(#0b03241c,transparent 58%,#120c2799),url(assets/spotlight/nacht.webp) center/100% 100% !important;
+  background:linear-gradient(#0b03241c,transparent 58%,#120c2799),url(nacht.webp) center/100% 100% !important;
   border-color:#c495ff80;box-shadow:var(--rim)
 }
 .spotlight #game-stage #croc-stage{
-  background:url(assets/spotlight/rif.webp) center/100% 100% !important;
+  background:url(rif.webp) center/100% 100% !important;
   border-color:#a6f1ffff!important;box-shadow:var(--rim)
 }
 .spotlight #game-stage #croc-stage canvas{background:transparent!important}
