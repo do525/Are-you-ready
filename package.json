@@ -1,0 +1,28 @@
+{
+  "name": "are-you-ready",
+  "private": true,
+  "scripts": {
+    "build": "node build-release.cjs",
+    "build:github": "node build-release.cjs --github",
+    "test:github": "node test-release.cjs --github",
+    "build:herstel": "node build-herstel.cjs",
+    "test:herstel": "node test-release.cjs --herstel",
+    "test": "node test-release.cjs",
+    "test:layout": "node test-layout.cjs",
+    "test:spotlight": "node test-spotlight.cjs",
+    "test:speelveld": "node test-speelveld.cjs",
+    "test:race": "node test-race.cjs",
+    "test:issues": "node test-issues.cjs",
+    "test:slokkenrit": "node test-slokkenrit.cjs",
+    "test:kaarten": "node test-kaarttafel.cjs",
+    "test:spellen": "node test-gokspellen.cjs && node test-festival.cjs",
+    "test:regels": "node test-room-rules.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "jszip": "3.10.1",
+    "playwright": "1.62.1",
+    "sharp": "0.35.5"
+  }
+}

@@ -1,0 +1,87 @@
+﻿ARE YOU READY?  |  61 spellen
+
+SPELEN
+Dubbelklik op START SPEL.html. Kies daarna een spel.
+Je kunt ook rechtstreeks Spel\index.html openen.
+Om samen op één scherm te spelen hoef je niets te installeren.
+Voor een QR-kamer heb je internet en een werkende Firebase-koppeling nodig.
+
+SPOTLIGHT
+Spotlight is de standaard voor alle 61 spellen. Veeg naar links of rechts
+of gebruik de pijltjestoetsen. Je kunt ook op naam of categorie zoeken.
+Kies een spel, voeg spelers toe en stel je spel in. Tijdens een potje
+opent de beker de ranglijst. Via de drie puntjes kun je het geluid bedienen,
+het spel opnieuw instellen of, waar beschikbaar, op volledig scherm spelen.
+De schuifregelaar Volume regelt alle spelgeluiden. De browser onthoudt het
+volume en of je het geluid uit hebt gezet.
+
+KAARTEN EN QR
+Bij Pesten en Kwartet geef je het toestel door als de hand is afgedekt.
+Tik daarna op Toon mijn kaarten. Veeg de waaier opzij of tik op Alle kaarten.
+Bij Pesten schuif je een kaart omhoog of tik je erop en kies je Speel.
+Bij Kwartet tik je op je eigen kaart, kies je een speler en vraag je een kaart.
+Je kunt ook via QR op eigen telefoons spelen. Quiz vereist een QR-kamer.
+
+SLOKKENRIT
+Tik op een kaart met een gouden rand, van de onderste rij naar boven.
+Sleep een handkaart met dezelfde waarde naar de piramide of tik erop.
+Kies aan wie je uitdeelt. De handen staan onder of naast het bord.
+Iedereen kan de handen zien, ook in een QR-kamer.
+
+VIERKANT
+Na een goede gok kun je doorspelen of op Beurt doorgeven drukken.
+Na een fout blijft het resultaat staan totdat je de beurt doorgeeft.
+Alleen de kaarten van de mislukte beurt gaan dan weer dicht.
+
+NO DRINK AND DRIVE
+Speel een oefenrace tegen drie computerrijders of race samen via QR.
+Kies je kart, figuurtje en besturing. Voor een oefenrace kun je je naam
+aanpassen. In een kamer kiest de spelleider de baan en melden gasten zich klaar.
+Kies Pijltjes of Stuur. Draai aan de rand of veeg vanuit het midden.
+Zet Pedalen aan om zelf gas te geven. Met Shift drift je, met spatie
+gebruik je turbo. Laat Drift los bij gele vonken voor een boost.
+Tik op Stoppen (G). Houd bij 0 km/u Drinken (opnieuw G) vast om je virtuele
+glas water te legen. Je kunt tussendoor met Gas of ↑ verder rijden. Met
+water in je glas remt je kart vanzelf voor de finish. Leeg het glas om te
+kunnen finishen. De eerste over de streep na twee rondes wint.
+
+LAYOUTS VERGELIJKEN
+Dubbelklik op KIES LAYOUT.html voor Spelhal, Spelbord en Spotlight.
+Kies Computer of Telefoon om de voorbeelden te bekijken. Klik op een
+ontwerp om het uit te proberen. Via de knop Layouts bovenin ga je terug.
+Op kleine schermen herken je deze knop aan het venster naast Spelers.
+Elke keuze begint een nieuwe sessie. De drie menu's werken lokaal.
+Via Klassiek menu open je de oorspronkelijke weergave.
+
+BEWAREN
+Bewaar deze hele map bij elkaar. Je kunt de map in één keer verplaatsen of kopiëren.
+Het spel werkt los van de oude map 'Achtste versie'.
+Je favorieten staan in de browser. Bij een ander bestandspad kan je lijst leeg zijn.
+Online kamers en de instellingen in Firebase staan buiten deze map.
+
+VERDER WERKEN
+In Spel staan het spel, de bronbestanden, het logo, de lettertypen, de
+taalbestanden, de tests en de bouwscripts. Pas het spel in die map aan.
+In Archief staan de vijf eerdere zipbestanden. Het spel gebruikt die niet.
+
+ONLINE ZETTEN
+Voor de bestaande site do525/Are-you-ready staan de 14 te uploaden
+bestanden in GitHub-herstel. Zie de eerste stappen in GITHUB UPLOAD.md.
+GitHub-zonder-mappen.zip is de volledige versie met alle bestanden naast elkaar.
+
+Nieuwe website met submappen
+Voor GitHub Pages staat de uploadmap GitHub-upload klaar. Upload de
+inhoud van die map, inclusief assets en layouts. Zie GITHUB UPLOAD.md.
+GitHub-upload.zip bevat dezelfde bestanden. Kamer en QR-code werken
+via de bestaande Firebase-koppeling en het webadres van de spelpagina.
+Voor andere webhosting is er ook Spel\Are-You-Ready-webrelease-9.zip.
+Lees eerst Spel\UITBRENGEN.md voor de stappen die nog openstaan.
+In Spel staan ook release-config.js en de lokale Firebase-regels in database.rules.json.
+
+Alleen voor ontwikkelaars die de website opnieuw willen bouwen
+Open de map Spel in een terminal. Gebruik Node.js 24 en Chrome.
+Voer eenmalig npm install uit. Voer daarna npm run build en npm test uit.
+Met npm run build:github en npm run test:github bouw en test je de GitHub-versie.
+Met npm run test:spotlight controleer je de bediening en alle instelschermen.
+Met npm run test:speelveld controleer je geluiden, volume en winsteffecten.
+De aparte test voor de Firebase-regels gebruikt ook Java en de Database-emulator.
